@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feedback · Cosmic Courier</title>
+<meta name="theme-color" content="#0b0f1e">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0f1e;--panel:#151b31;--line:#2c3558;--ink:#eef0ff;--dim:#98a0c4;--org:#ff9a3c;--org2:#ff6a2b;--teal:#3fd0c9}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 78% 9%,#fff6 50%,transparent),radial-gradient(1px 1px at 55% 40%,#fff5 50%,transparent),radial-gradient(1px 1px at 30% 70%,#fff6 50%,transparent),radial-gradient(1px 1px at 88% 62%,#fff5 50%,transparent),radial-gradient(circle at 50% 0,rgba(255,140,60,.18),transparent 55%),var(--bg);
+ padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+.top{text-align:center;margin-bottom:16px}
+.crew{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.crew img{width:64px;height:64px;border-radius:12px;border:2px solid var(--org);object-fit:cover;image-rendering:pixelated;background:#000;box-shadow:0 0 0 3px #0b0f1e,0 0 14px rgba(255,154,60,.35)}
+.crew img:nth-child(2){transform:translateY(-6px)}
+.top h1{font:800 21px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px;color:var(--org);text-shadow:2px 2px 0 #5a2a0c}
+.top .v{font:700 11.5px ui-monospace,Menlo,monospace;color:var(--teal);letter-spacing:.12em}
+.top p{margin:8px 0 0;color:var(--dim);font-size:13.5px}
+.q{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:14px;margin:12px 0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.q::before,.q::after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:#3a4570}
+.q::before{left:6px}.q::after{right:6px}
+.q .t{display:block;font-weight:700;margin-bottom:8px}
+.q .h{display:block;font-size:12.5px;color:var(--dim);margin:-4px 0 8px;font-weight:400}
+.sec{font:700 11.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--teal);margin:22px 2px 4px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips input,.scale input{position:absolute;opacity:0;pointer-events:none}
+.chips label{padding:8px 12px;border-radius:4px;border:2px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-size:14px;user-select:none}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale.ten{grid-template-columns:repeat(10,1fr);gap:4px}
+.scale label{text-align:center;padding:9px 0;border-radius:4px;border:2px solid var(--line);cursor:pointer;font-weight:700;user-select:none}
+.chips input:checked+label,.scale input:checked+label{background:linear-gradient(180deg,var(--org),var(--org2));border-color:#ffd2a8;color:#2a1204;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.chips input:focus-visible+label,.scale input:focus-visible+label{outline:2px solid var(--teal);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:5px}
+input[type=text],textarea{width:100%;border-radius:4px;border:2px solid var(--line);background:#070a16;color:var(--ink);font:15px system-ui,sans-serif;padding:10px}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--org)}
+textarea{min-height:72px;resize:vertical}
+.mt{margin-top:8px}
+.btn{display:block;width:100%;padding:14px;margin-top:10px;border:0;border-radius:6px;font:800 16px system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.wa{background:#25d366;color:#06321a}
+.cp{background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink)}
+.note{text-align:center;font-size:12.5px;color:var(--dim);margin-top:10px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c2340;border:2px solid var(--org);padding:10px 16px;border-radius:6px;display:none;z-index:9;max-width:90vw;text-align:center}
+.foot{text-align:center;font-size:12px;color:#6f7aa8;margin-top:24px}
+.foot img{width:34px;height:34px;border-radius:6px;vertical-align:middle;margin-right:6px}
+.foot a{color:var(--org)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="crew"><img src="fb/ozzi.jpg" alt="Ozzi"><img src="fb/troy.jpg" alt="Troy"><img src="fb/vela.jpg" alt="Vela"></div>
+  <h1>Cosmic Courier</h1>
+  <div class="v">FEEDBACK · DEMO 2.4 · THE RIM</div>
+  <p>Makasih udah nyobain! Isi semampunya aja, semua boleh dilewatin. Jujur aja, jelek bilang jelek 😄 ±3 menit.</p>
+ </div>
+
+ <form id="f" autocomplete="off">
+  <div class="q"><label class="t" for="nama">Nama kamu</label><input type="text" id="nama" name="nama" placeholder="Biar tau ini dari siapa"></div>
+
+  <div class="q"><span class="t">Mainnya pakai apa?</span><div class="chips">
+   <input type="checkbox" id="d1" name="device" value="HP Android"><label for="d1">📱 HP Android</label>
+   <input type="checkbox" id="d2" name="device" value="iPhone"><label for="d2">🍏 iPhone</label>
+   <input type="checkbox" id="d3" name="device" value="Tablet/iPad"><label for="d3">📲 Tablet / iPad</label>
+   <input type="checkbox" id="d4" name="device" value="PC/Laptop"><label for="d4">🖥️ PC / Laptop</label></div>
+   <input type="text" name="hp" class="mt" placeholder="Tipe HP-nya? (mis. Samsung A54, iPhone 13)"></div>
+
+  <div class="sec">// Perjalanan kamu</div>
+
+  <div class="q"><span class="t">Udah main berapa lama?</span><div class="chips">
+   <input type="radio" id="w1" name="lama" value="Kurang dari 15 menit"><label for="w1">&lt; 15 mnt</label>
+   <input type="radio" id="w2" name="lama" value="15-30 menit"><label for="w2">15–30 mnt</label>
+   <input type="radio" id="w3" name="lama" value="30-60 menit"><label for="w3">30–60 mnt</label>
+   <input type="radio" id="w4" name="lama" value="Lebih dari 1 jam"><label for="w4">&gt; 1 jam</label></div></div>
+
+  <div class="q"><span class="t">Udah sampai mana?</span><div class="chips">
+   <input type="radio" id="p1" name="sampai" value="Masih tutorial"><label for="p1">🧭 Masih tutorial</label>
+   <input type="radio" id="p2" name="sampai" value="Ozzi udah gabung"><label for="p2">🔧 Ozzi udah gabung</label>
+   <input type="radio" id="p3" name="sampai" value="Vela udah gabung"><label for="p3">✨ Vela udah gabung</label>
+   <input type="radio" id="p4" name="sampai" value="Lagi ngumpulin Jump Ready"><label for="p4">🚀 Lagi Jump Ready</label>
+   <input type="radio" id="p5" name="sampai" value="Tamat sektor 1"><label for="p5">🏁 Tamat!</label></div>
+   <input type="text" name="goal" class="mt" placeholder="Tulisan goal terakhir di atas peta? (kalau inget)"></div>
+
+  <div class="q"><span class="t">Tutorial di awal jelas nggak?</span><div class="scale">
+   <input type="radio" id="t1" name="tutor" value="1"><label for="t1">1</label><input type="radio" id="t2" name="tutor" value="2"><label for="t2">2</label><input type="radio" id="t3" name="tutor" value="3"><label for="t3">3</label><input type="radio" id="t4" name="tutor" value="4"><label for="t4">4</label><input type="radio" id="t5" name="tutor" value="5"><label for="t5">5</label></div>
+   <div class="ends"><span>Bingung banget</span><span>Jelas banget</span></div></div>
+
+  <div class="q"><label class="t" for="bingung">Bagian mana yang bikin bingung atau nyangkut?</label><span class="h">Ceritain kejadiannya: lagi mau ngapain, terus kenapa.</span><textarea id="bingung" name="bingung" placeholder="Misal: nggak ngerti cara ambil paket di planet lain…"></textarea></div>
+
+  <div class="sec">// Rasanya</div>
+
+  <div class="q"><span class="t">Yang paling kamu suka?<span class="h">Boleh pilih lebih dari satu</span></span><div class="chips">
+   <input type="checkbox" id="s1" name="suka" value="Nganter paket & rencana rute"><label for="s1">📦 Nganter & rencana rute</label>
+   <input type="checkbox" id="s2" name="suka" value="Kartu event"><label for="s2">🃏 Kartu event</label>
+   <input type="checkbox" id="s3" name="suka" value="Chat HP sama crew"><label for="s3">💬 Chat HP sama crew</label>
+   <input type="checkbox" id="s4" name="suka" value="Ozzi"><label for="s4">🔧 Ozzi</label>
+   <input type="checkbox" id="s5" name="suka" value="Vela"><label for="s5">✨ Vela</label>
+   <input type="checkbox" id="s6" name="suka" value="Ngatur kapal induk (Ship)"><label for="s6">🛸 Ngatur kapal induk</label>
+   <input type="checkbox" id="s7" name="suka" value="Upgrade kapal & Fleet"><label for="s7">⬆️ Upgrade kapal</label>
+   <input type="checkbox" id="s8" name="suka" value="Tarung otomatis"><label for="s8">💥 Tarung</label>
+   <input type="checkbox" id="s9" name="suka" value="Cerita & prolog"><label for="s9">📖 Cerita</label>
+   <input type="checkbox" id="s10" name="suka" value="Pixel art"><label for="s10">🎨 Pixel art</label>
+   <input type="checkbox" id="s11" name="suka" value="Musik & suara"><label for="s11">🎵 Musik & suara</label></div></div>
+
+  <div class="q"><label class="t" for="seru">Momen paling seru, lucu, atau bikin seneng?</label><textarea id="seru" name="seru" placeholder="Apa aja 😄"></textarea></div>
+
+  <div class="q"><label class="t" for="bosen">Bagian paling ngebosenin atau ngeselin?</label><textarea id="bosen" name="bosen" placeholder="Misal: nunggu kapal jalan kelamaan…"></textarea></div>
+
+  <div class="q"><span class="t">Kartu event munculnya…</span><div class="chips">
+   <input type="radio" id="e1" name="event" value="Terlalu jarang"><label for="e1">🐢 Terlalu jarang</label>
+   <input type="radio" id="e2" name="event" value="Pas"><label for="e2">👌 Pas</label>
+   <input type="radio" id="e3" name="event" value="Terlalu sering"><label for="e3">🔁 Terlalu sering</label>
+   <input type="radio" id="e4" name="event" value="Nggak sadar ada event"><label for="e4">❓ Nggak sadar ada</label></div></div>
+
+  <div class="q"><span class="t">Tempo mainnya (kapal jalan, nunggu, dapet duit)</span><div class="chips">
+   <input type="radio" id="k1" name="tempo" value="Terlalu lambat"><label for="k1">🐌 Terlalu lambat</label>
+   <input type="radio" id="k2" name="tempo" value="Pas"><label for="k2">👌 Pas</label>
+   <input type="radio" id="k3" name="tempo" value="Terlalu cepet"><label for="k3">⚡ Terlalu cepet</label></div></div>
+
+  <div class="sec">// Teknis</div>
+
+  <div class="q"><span class="t">Ada bug, layar aneh, atau macet?</span><div class="chips">
+   <input type="radio" id="b1" name="bug" value="Nggak ada"><label for="b1">✅ Nggak ada</label>
+   <input type="radio" id="b2" name="bug" value="Ada"><label for="b2">🐛 Ada</label></div>
+   <textarea name="bug_detail" class="mt" placeholder="Kalau ada: apa yang terjadi? Lagi ngapain? (Screenshot boleh dikirim nyusul di chat)"></textarea></div>
+
+  <div class="sec">// Penutup</div>
+
+  <div class="q"><span class="t">Kalau ada bab 2, mau lanjut main?</span><div class="scale">
+   <input type="radio" id="l1" name="lanjut" value="1"><label for="l1">1</label><input type="radio" id="l2" name="lanjut" value="2"><label for="l2">2</label><input type="radio" id="l3" name="lanjut" value="3"><label for="l3">3</label><input type="radio" id="l4" name="lanjut" value="4"><label for="l4">4</label><input type="radio" id="l5" name="lanjut" value="5"><label for="l5">5</label></div>
+   <div class="ends"><span>Nggak deh</span><span>Mau banget</span></div>
+   <input type="text" name="lanjut_why" class="mt" placeholder="Kenapa?"></div>
+
+  <div class="q"><span class="t">Nilai keseluruhan</span><div class="scale ten" id="rate"></div><div class="ends"><span>1 = biasa aja</span><span>10 = nagih banget</span></div></div>
+
+  <div class="q"><label class="t" for="pesan">Pesan lain buat developer?</label><textarea id="pesan" name="pesan" placeholder="Ide, saran, curhat, apa aja"></textarea></div>
+
+  <button type="button" class="btn wa" id="send">Kirim lewat WhatsApp</button>
+  <button type="button" class="btn cp" id="copy">Salin jawaban</button>
+  <p class="note">WhatsApp kebuka dengan jawaban kamu udah ketulis. Tinggal pilih chat developernya, lalu kirim.<br>Jawaban kesimpen otomatis di HP kamu, jadi aman kalau halamannya ketutup.</p>
+ </form>
+ <p class="foot"><img src="fb/dn.jpg" alt="DN Labs">Cosmic Courier · DN Labs · <a href="./">Main lagi</a></p>
+</div>
+<div id="toast"></div>
+<script>
+const f=document.getElementById('f');
+document.getElementById('rate').innerHTML=Array.from({length:10},(_,i)=>`<input type="radio" id="n${i+1}" name="nilai" value="${i+1}"><label for="n${i+1}">${i+1}</label>`).join('');
+const KEY='cc_feedback_draft_2_4';
+function data(){const fd=new FormData(f),o={};for(const[k,v]of fd.entries()){const s=String(v).trim();if(!s)continue;o[k]=o[k]?o[k]+', '+s:s}return o}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d){const vals=String(d[k]).split(', ');f.querySelectorAll(`[name="${k}"]`).forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=vals.includes(el.value);else el.value=d[k]})}}catch(e){}
+f.addEventListener('input',()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch(e){}});
+f.addEventListener('submit',e=>e.preventDefault());
+const L=[['Nama','nama'],['Main pakai','device'],['Tipe HP','hp'],['Lama main','lama'],['Sampai','sampai'],['Goal terakhir','goal'],['Tutorial jelas (1-5)','tutor'],['Yang bikin bingung','bingung'],['Paling suka','suka'],['Momen seru','seru'],['Paling bosen/ngeselin','bosen'],['Kartu event','event'],['Tempo','tempo'],['Bug','bug'],['Detail bug','bug_detail'],['Lanjut bab 2 (1-5)','lanjut'],['Kenapa','lanjut_why'],['Nilai (1-10)','nilai'],['Pesan','pesan']];
+function text(){const d=data();return '🚀 *Feedback Cosmic Courier 2.4*\n\n'+L.filter(([_,k])=>d[k]).map(([a,k])=>`*${a}:* ${d[k]}`).join('\n')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+document.getElementById('send').onclick=()=>{if(!Object.keys(data()).length){toast('Isi minimal satu pertanyaan dulu ya');return}location.href='https://wa.me/?text='+encodeURIComponent(text())};
+document.getElementById('copy').onclick=async()=>{if(!Object.keys(data()).length){toast('Isi minimal satu pertanyaan dulu ya');return}const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Jawaban disalin! Tinggal paste ke chat.')};
+</script>
+</body>
+</html>
