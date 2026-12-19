@@ -3288,7 +3288,7 @@ function groupView(){
 
 // Integer-pixel silhouettes. Thrusters use independent, staggered cycles.
 function sprite(name,x,y,w,h,flip=false,style=1){
- if(g.sector!==2&&(name==='Sparrow'||name==='Dart')){
+ if(g.sector!==2&&!window.mapShip35&&(name==='Sparrow'||name==='Dart')){
   ctx.save();ctx.imageSmoothingEnabled=false
   if(flip){ctx.translate(2*x+w,0);ctx.scale(-1,1)}
   pic(name,x,y,w,h);ctx.restore();return
@@ -3556,13 +3556,13 @@ function drawMap(planning=false){
   const offset=parked.indexOf(s)*26*zoom
   const side=x>315?-1:1,px=x+side*([37,35,37,33,33,30,30,31,33][s.pos]*zoom+offset)
   const py=y+7*zoom+parked.indexOf(s)*10*zoom
-  sprite(s.name,px-15*zoom,py-9*zoom,30*zoom,18*zoom,side<0)
+  window.mapShip35=1;sprite(s.name,px-15*zoom,py-9*zoom,30*zoom,18*zoom,side<0);window.mapShip35=0
   if(!planning&&py>=83&&py<545)hit('parked'+i,px-12,Math.max(83,py-10),24,20,()=>openBoard(i))
   return
  }
  if(planning)return
  let a=dot(l.a),b=dot(l.b),v=t.wait?0:clamp(1-t.rem/l.seconds,0,1),x=a[0]+(b[0]-a[0])*v,y=a[1]+(b[1]-a[1])*v+i*25
- glow(x,y,24,warm);sprite(s.name,x-27*zoom,y-18*zoom,54*zoom,36*zoom,b[0]<a[0]);face(t.team[0],x+16*zoom,y-30*zoom+(t.wait?3*Math.sin(now/260):0),24*zoom,t.hired);hit('flying'+i,x-20,y-20,40,40,()=>s.spoke=Date.now())
+ glow(x,y,24,warm);window.mapShip35=1;sprite(s.name,x-27*zoom,y-18*zoom,54*zoom,36*zoom,b[0]<a[0]);window.mapShip35=0;face(t.team[0],x+16*zoom,y-30*zoom+(t.wait?3*Math.sin(now/260):0),24*zoom,t.hired);hit('flying'+i,x-20,y-20,40,40,()=>s.spoke=Date.now())
  if(!t.wait&&s.bubble!=null&&now-s.spoke<3200){
   let u=clamp(x,118,242),v=clamp(y-63+i*13,145+i*34,492)
   box(u-112,v-17,224,32,ink,7,sky);text(remarks[s.bubble],u,v,13,cream,'center',214)
