@@ -7996,12 +7996,12 @@ function rimMusic(cue){
  // Count the quiet interval from the end of the interruption.
  if(!silent&&blocked)rimBlocked=true
  if(!silent&&!blocked&&rimBlocked){
-  rimNext=t+120000+Math.random()*120000;rimBlocked=false
+  rimNext=t+3000;rimBlocked=false
  }
  if(rimPlayer){
   if(silent||rimPlayer.ended||rimPlayer.error){
    rimPlayer.pause();rimPlayer=null;rimFade=0
-   if(!rimBlocked)rimNext=t+120000+Math.random()*120000
+   if(!rimBlocked)rimNext=t+3000
   }else{
    if(blocked&&!rimFade)rimFade=t+1200
    if(rimFade){
