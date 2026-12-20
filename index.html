@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.1 · The Bazaar Belt</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.2 · The Bazaar Belt</title>
 <style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.save-code{position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
@@ -859,7 +859,7 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='4.1'
+const buildLabel='4.2'
 const KEY='cosmic.the.rim',rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
@@ -3474,6 +3474,7 @@ const cv=document.querySelector('canvas'),W=360,H=780;let ctx=cv.getContext('2d'
 const ink='#070e20',panel='#12233c',thin='#536480',mint='#65edce',warm='#ffbf65',cream='#fff0d5',grey='#a1b9d1',red='#ff8276',sky='#7fceff',violet='#c3a4ff',colors=[mint,warm,red],zones=['Safe','Risky','Danger']
 let screenVisit=0,hits=[],view='map',sel=0,job=0,page=0,draft=null,zoom=.91,dx=0,dy=-9,now=0,drag=null,move=-1,room=0,toast='',until=0,tab=0,chosen=0,sceneKey='',since=0
 const current=()=>fleet()[sel],go=v=>{
+ if(v!=='store'&&v!=='showroom')shopOrigin42=false
  if(['map','ship','shop','crew','goals'].includes(v))goalChild41=''
  else if(view==='goals')goalChild41=v
  view=v;screenVisit++;page=0;drag=null},note=t=>{toast=t;until=now+2000},fmt=n=>Math.floor(n).toLocaleString('en-US'),clock=n=>Math.floor(Math.ceil(n)/60)+':'+String(Math.ceil(n)%60).padStart(2,'0')
@@ -3658,8 +3659,8 @@ function trail(a,b,r,n,short){
  if(n)text(n,(x+u)/2,(y+v)/2,13,cream,'center')
 }
 function drawMap(planning=false){
- const labels41=[]
- ctx.save();ctx.beginPath();ctx.rect(0,83,360,planning?310:463);ctx.clip()
+ const labels41=[],bottom=prepareMap42(),tracking=view==='track'
+ ctx.save();ctx.beginPath();ctx.rect(0,83,360,622);ctx.clip()
  let belt=g.sector===2,places=ports40()
  space();if(!belt)field(planning)
  if(planning)routeData(current(),route41()).legs.forEach((l,i)=>trail(l.a,l.b,l.r,i+1,l.short))
@@ -3688,11 +3689,11 @@ function drawMap(planning=false){
   ctx.beginPath();ctx.arc(x,y,r+4+Math.sin(now/230),0,Math.PI*2);ctx.strokeStyle=warm;ctx.lineWidth=2;ctx.stroke()
   box(x-8,y-r-19,16,16,warm,3);text('!',x,y-r-10,14,ink,'center')
  }
- if(x<0||x>360||y<90||y>(planning?375:521))return
+ if(x<0||x>360||y<90||y>bottom-16)return
  let w=places[i].length*7+11,tx=clamp(x,w/2+3,357-w/2)
  labels41.push(()=>{box(tx-w/2,y+r+4,w,19,'#071126',4)
  text(places[i],tx,y+r+14,12,i===0?warm:cream,'center',w-4)})
- hit('point'+i,x-26,Math.max(83,y-22),52,Math.min(planning?393:545,y+33)-Math.max(83,y-22),()=>{if(planning)stopAt(i);else preview(i)})
+ if(!tracking)hit('point'+i,x-26,Math.max(83,y-22),52,Math.min(bottom,y+33)-Math.max(83,y-22),()=>{if(planning)stopAt(i);else preview(i)})
  })
  droneMap39(dot)
  fleet().forEach((s,i)=>{
@@ -3705,7 +3706,7 @@ function drawMap(planning=false){
   const py=y+(belt&&!s.pos?-8+parked.indexOf(s)*5:7+parked.indexOf(s)*10)*zoom
   if(s.repair)ctx.globalAlpha=.45
   sprite(s.name,px-15*zoom,py-9*zoom,30*zoom,18*zoom,side<0,1,true);ctx.globalAlpha=1;if(s.repair)status39(s,px-14,py-10,28,21)
-  if(!planning&&py>=83&&py<545)hit('parked'+i,px-12,Math.max(83,py-10),24,20,()=>openBoard(i))
+  if(!planning&&!tracking&&py>=83&&py<bottom)hit('parked'+i,px-12,Math.max(83,py-10),24,20,()=>openBoard(i))
   return
  }
  if(planning)return
@@ -3726,7 +3727,7 @@ function drawMap(planning=false){
  })
  labels41.forEach(draw=>draw())
  ctx.restore()
- button('Fit',305,88,45,39,()=>{if(belt)return beltFit(planning);zoom=planning?.64:.91;dx=0;dy=planning?-91:-9})
+ button('Fit',305,88,45,39,()=>fit42())
 }
 // Local outlines for rendering each ship against the moving star field.
 const outline={
@@ -4154,7 +4155,7 @@ return {person,face,emblem,roomArt}
 })()
 
 let slot=0,peek=false,returnPage='map',focusedBoard=false
-const home=()=>{if(g.sector===2){if(view==='route')beltFit();return beltGo('map')}zoom=.89;dx=0;dy=-13;go('map')},backShip=()=>go('ship')
+const home=()=>{if(g.sector===2){if(view==='route')beltFit();return beltGo('map')}go('map');fit42()},backShip=()=>go('ship')
 const pilotName=s=>s.pilot?pilotNames[s.pilot]:s.hire
 function durMeter(s,x,y,w=83){
  let c=s.dur<30?red:s.dur<60?warm:mint
@@ -4182,7 +4183,7 @@ function preview(i){
  if(n>=0)return openBoard(n)
  chosen=i;peek=true;tab=0;go('board')
 }
-function startRoute(){zoom=.62;dy=-91;dx=0;if(g.sector===2)beltFit(true);go('route')}
+function startRoute(){go('route');fit42()}
 function stopAt(at){
  if(g.sector===2&&soloJob(draft)&&draft.length>1+Number(soloJob(draft).a!==current().pos))return note("Dedicated flight · clear route first")
  if(at===8&&(g.survey||!draft.some(o=>o.jobs.some(x=>x.key==='survey'))||draft.some(o=>o.at===8)))return note(g.survey?'Silent Wreck · Nothing left here.':g.crew?'Silent Wreck: take the Survey job at Marigold first. Ozzi flies.':'Silent Wreck: take the Survey job at Marigold first.')
@@ -4207,22 +4208,24 @@ function mainMap(){
  hit('goal',0,35,360,47,()=>g.velaWaiting?backShip():go('goals'))
  }
  drawMap()
- box(0,545,360,160,ink)
- tag(belt?'FLEET   /   BAZAAR BELT':g.oldKey?'FLEET   /   OLD KEY':'FLEET    /    TAP TO PLAN',12,557)
- if(!belt&&g.miraOpen&&!g.oldKey)button('Ask for Mira',225,530,126,36,()=>{openBoard(0);tab=1},warm)
- if(!belt&&g.epilogue&&g.oldKey&&fleet().every(free))button('Summary',225,530,126,36,()=>g.end=true)
+ 
+ let next=nextShip42(),first=cardTop42(),grid=fleet().length+Number(!!next)>2
+ shade42(first)
+ if(next)previewShip42(next,grid)
+ if(!belt&&g.miraOpen&&!g.oldKey)button('Ask for Mira',225,first-43,126,36,()=>{openBoard(0);tab=1},warm)
+ if(!belt&&g.epilogue&&g.oldKey&&fleet().every(free))button('Summary',225,first-43,126,36,()=>g.end=true)
  fleet().forEach((s,i)=>{
-  let y=569+67*i,t=trip40(s),rush=t&&!belt?rushClock(t):null
+  let y=first+69*i,t=trip40(s),rush=t&&!belt?rushClock(t):null
   let status=t?(t.blocked?'Event':places[t.legs[t.k]?.b??s.pos]+'  '+clock(t.rem+t.wait)):s.repair?(s.towed?'Tow ':'Repair ')+clock(s.repair):s.guard?'Guard':s.park?'Parked':places[s.pos]+'  ·  Plan ›'
-  if(fleet().length>2){
+  if(grid){
    let x=10+172*(i%2),c=t?.blocked?warm:t?sky:thin
-   y=569+67*Math.floor(i/2)
-   box(x,y,168,62,t?'#091525':panel,7,c);ship39(s,x+3,y+7,53,36,true)
+   y=first+69*Math.floor(i/2)
+   box(x,y,168,62,t?'#091525e8':'#12233ce8',7,c);ship39(s,x+3,y+7,53,36,true)
    text(s.name,x+59,y+14,14);text(t?.wait?'Waiting '+clock(t.wait):status,x+59,y+33,12,t?.blocked?warm:sky,'left',105)
    tag('Dur',x+7,y+51,grey);bar(x+37,y+49,123,s.dur/(belt?spec(s)[2]:100),s.dur<30?red:s.dur<60?warm:mint,5)
    hit('ship'+i,x,y,168,62,()=>openBoard(i));return
   }
-  box(10,y,340,62,t?'#091525':panel,7,t?sky:thin)
+  box(10,y,340,62,t?'#091525e8':'#12233ce8',7,t?sky:thin)
   ship39(s,12,y+4,68,50,true);if(s.glitter)for(let j=0;j<5;j++)text('✦',18+j*11,y+16+9*Math.sin(j+now/370),12,'#ff9cec');face(s.pilot,64,y+21+(t?.wait?3*Math.sin(now/260):0),32,s.hire)
   text(s.name+' · '+pilotName(s),102,y+15,14,cream,'left',145)
   if(t?.wait){
@@ -4270,9 +4273,8 @@ function board(){
 
  if(!belt&&!g.guide){
   let shown=list.slice(page*5,page*5+5)
-  if(shown.some(j=>j.order))tip34(13)
-  if(new Set(shown.map(jobColor)).size>1)tip34(0)
-  for(let j of shown){let n=['Fragile','Heavy','Cold','Live'].indexOf(j.tag);if(n>=0)tip34(n+1);if(j.rush)tip34(5);if(j.odd)tip34(6)}
+  boardHints42=jobHints42(shown)
+  for(let id of boardHints42)if(id!==7)tip34(id)
  }
  if(tab&&chosen===0&&g.goal===11)list=list.slice().sort((a,b)=>Number(b.key==='survey')-Number(a.key==='survey'))
  if(!belt&&!peek&&plan(s,draft).issue.startsWith('Your route')){
@@ -4305,7 +4307,7 @@ function route(){
  top(s.name+' · '+pilotName(s),()=>{returnPage='map';showBoard(Math.min(slot,draft.length-1))})
  sprite(s.name,213,39,60,36)
  button('Clear',277,37,73,41,()=>{draft=s.draft=empty(s);draft[0].jobs=clone(s.hold||[])})
- drawMap(true);box(0,393,360,311,ink)
+ drawMap(true);shade42(393);box(0,393,360,31,'#071126da')
  if(belt&&z.choke)chokeChoice(z)
  else if(belt&&z.legs.some(l=>l.short))mid('The Choke · required for combat',409,13,warm)
  else if(!belt&&(g.delay||z.rushLate)){
@@ -4321,7 +4323,7 @@ function route(){
   let load=l?.w??z.cargo.reduce((n,x)=>n+(x.start<=i&&x.stop>i?(belt?x.kg:x.w):0),0)
   let heavy=load>(belt?zLoad(s):maxLoad(s,s.pilot))
   if(heavy&&screenVisit!==heavyVisit41){heavyVisit41=screenVisit;note('Too heavy at '+places[o.at])}
-  box(x,y,83,69,heavy?'#782c40':h?'#23576a':panel,6,heavy?red:h?cream:l?colors[l.r]:thin)
+  box(x,y,83,69,heavy?'#782c40':h?'#23576a':'#12233cf2',6,heavy?red:h?cream:l?colors[l.r]:thin)
   text((i?i+' ':'')+places[o.at],x+41,y+12,12,cream,'center',78)
   text('↑'+o.jobs.length+'  ↓'+z.cargo.filter(a=>a.stop===i).length+(!o.at&&i?'  $':''),x+41,y+28,12,warm,'center')
   if(l){
@@ -4345,17 +4347,28 @@ function track(){
  let places=ports40(),s=current(),t=trip40(s)
  if(!t){home();return mainMap()}
  top(s.name+'  /  '+pilotName(s),home)
- sprite(s.name,15,86,270,148);face(s.pilot,269,148,65,s.hire)
- let rush=g.sector===2?null:rushClock(t)
+ drawMap()
+ const first=mapBottom42(),rush=g.sector===2?null:rushClock(t)
+ shade42(first)
+ box(12,first,336,42,'#09152aeb',6,thin)
+ ship39(s,18,first+4,52,33);face(s.pilot,63,first+5,31,s.hire)
+ durMeter(s,109,first+15);text('Cash on board  '+s.cash,338,first+21,14,warm,'right',137)
  if(t.wait||rush!==null){
-  box(10,198,340,39,ink,5,warm)
-  if(t.wait)text('Waiting '+clock(t.wait)+' · '+(t.delayWhy||'Crew break'),19,218,14,warm,'left',rush===null?315:218)
-  if(rush!==null)text(rush<0?'Rush late':'Rush '+clock(rush),339,218,14,rush<=5?red:mint,'right')
+  box(12,first+44,336,30,ink,5,warm)
+  if(t.wait)text('Waiting '+clock(t.wait)+' · '+(t.delayWhy||'Crew break'),19,first+59,14,warm,'left',rush===null?315:218)
+  if(rush!==null)text(rush<0?'Rush late':'Rush '+clock(rush),339,first+59,14,rush<=5?red:mint,'right')
  }
- durMeter(s,23,247);text('Cash on board  '+s.cash,332,249,15,warm,'right')
  t.legs.forEach((l,k)=>{
-  let y=277+k*50
-  box(12,y,336,46,panel,6,k===t.k?mint:thin)
+  if(t.legs.length>4){
+   let x=12+k%2*170,y=694-trackHeight42(t)+Math.floor(k/2)*58
+   box(x,y,166,55,'#12233cf0',6,k===t.k?mint:thin)
+   text((k+1)+' '+places[l.a]+' → '+places[l.b],x+7,y+15,13,cream,'left',152)
+   text(zones[l.r]+' · '+l.w+' kg · −'+l.wear+' Dur',x+7,y+37,11,colors[l.r],'left',109)
+   text(k<t.k?'✓':clock(k===t.k?t.rem+t.wait:l.seconds),x+159,y+37,13,sky,'right')
+   return
+  }
+  let y=694-(t.legs.length-k)*47
+  box(12,y,336,44,'#12233cf0',6,k===t.k?mint:thin)
   text(places[l.a]+' → '+places[l.b],22,y+14,14);tag(zones[l.r]+'   '+l.w+' kg   −'+l.wear+' Dur',22,y+32,colors[l.r])
   text(k<t.k?'✓':clock(k===t.k?t.rem+t.wait:l.seconds),336,y+22,16,sky,'right')
  })
@@ -4795,7 +4808,7 @@ function field(planning){
  let labelY=y-31
  box(x-42,labelY-10,67,20,'#331b2aee',3,red);text('SCRAPFIELD',x-9,labelY,10,cream,'center',63,true)
  box(x+25,labelY-10,19,20,warm,3);text('i',x+34,labelY,15,ink,'center')
- if(labelY>84&&labelY<(planning?383:536))hit('scrapInfo',x-42,labelY-18,86,36,()=>help=27)
+ if(labelY>84&&labelY<(mapBottom42()-10))hit('scrapInfo',x-42,labelY-18,86,36,()=>help=27)
  if(g.oldKey){
   let u=180+dx-92*zoom,v=326+dy-9*zoom
   glow(u,v,14+4*Math.sin(now/350),'#f3be5ba0');box(u-2,v-2,4,4,warm)
@@ -5285,8 +5298,8 @@ function tutorial(q){
    g.tutorial37=step;g.guide=step===12?0:step+1
   }
  }else{
-  const visit=q||[screenVisit,view,view==='crew'?app+':'+who:view==='board'?chosen+':'+tab:''].join('/')
-  if(g.hideTips||visit===lastTipVisit)return
+  const visit=q||tipVisit42()
+  if(g.hideTips||visit===lastTipVisit||!q&&spentTip42===visit)return
   extra=true
   function tip(i,t){if(!target&&t&&!g.tipped.includes(i)){num=i;target=t}}
   if(q){
@@ -5331,10 +5344,10 @@ function tutorial(q){
    }
    if(fleet().length===2)tip(23,find('ship1'))
    let i=fleet().findIndex(s=>s.dur<60)
-   if(i>=0)tip(20,rect(249,574+i*67,96,34))
+   if(i>=0)tip(20,rect(249,cardTop42()+5+i*69,96,34))
   }else if(view==='shop'&&g.swapped)tip(24,find("pilot"))
   if(!target)return
-  const dismiss=()=>{lastTipVisit=visit;g.tipped.push(num)}
+  const dismiss=()=>{lastTipVisit=visit;if(!q)spentTip42=visit;g.tipped.push(num)}
   action=()=>{dismiss();if([13,15,16,17,27,specialTip,pilotTip].includes(num))target.fn?.()}
   action.dismiss=dismiss
   if(num===specialTip)speaker=1
@@ -5372,20 +5385,51 @@ function tutorial(q){
  }
  button(extra?'OK':'Skip tips',251,py+6,91,34,()=>{if(extra)action.dismiss();else {g.tutorial37=step;g.guide=0}},panel,'skipTips')
 }
+// Both styles of optional tip share a visit. Changing board tabs is not a new visit.
+let spentTip42='',boardHints42=new Set()
+function tipVisit42(){return screenVisit+'/'+(view==='crew'?app:view)}
+function jobHints42(shown){
+ const ids=new Set()
+ for(const j of shown){
+  let n=['Fragile','Heavy','Cold','Live'].indexOf(j.tag)
+  if(n>=0)ids.add(n+1)
+  if(j.rush)ids.add(5)
+  if(j.odd)ids.add(6)
+  if(j.order)ids.add(13)
+  if(j.name==='Letters'&&g.crew)ids.add(21)
+  if(['ice','beams'].includes(j.key))ids.add(7)
+ }
+ if(new Set(shown.map(jobColor)).size>1)ids.add(0)
+ return ids
+}
+function tipPriority42(){
+ if(view==='board'||view==='jobDetail'){
+  const ids=view==='board'?boardHints42:jobHints42([job41.x])
+  return [2,3,4,1,5,7,13,6,0,21].filter(k=>ids.has(k))
+ }
+ if(view==='route')return [7].filter(()=>draft.some(o=>o.jobs.some(j=>['ice','beams'].includes(j.key))))
+ if(view==='ship')return g.goal===4&&!lv(2)&&!g.tipped.includes(13)?[]:[18,9,8,14,15,17]
+ if(view==='goals')return [9,14]
+ if(view==='gear'||view==='shop')return [16]
+ if(view.startsWith('forge'))return [15,11,12,17,18,14,16,19,20]
+ return []
+}
 function tip34(i){
  if(g.hideTips||g.tipped.includes(100+i))return
  let a=g.tips34??=[]
  if(!a.includes(i))a.push(i)
 }
 function showTip34(){
- if(g.hideTips||!g.tips34?.length)return false
+ const visit=tipVisit42()
+ if(g.hideTips||spentTip42===visit||!g.tips34?.length)return false
+ let i=tipPriority42().find(k=>g.tips34.includes(k)&&!g.tipped.includes(k+100))
+ if(i==null)return false
  guided=true;hits=[]
- let i=g.tips34[0]
  box(0,0,360,780,'#04091a85')
  box(15,256,330,232,panel,10,warm)
  face(1,30,269,49);tag('OZZI   /   TIP',91,294,warm)
  wrap(tips34[i],33,337,294,16,cream,21)
- button('Got it',30,428,300,46,()=>{g.tipped.push(100+g.tips34.shift());guided=false},mint,'got34')
+ button('Got it',30,428,300,46,()=>{spentTip42=visit;g.tipped.push(100+i);g.tips34=g.tips34.filter(k=>k!==i);guided=false},mint,'got34')
  return true
 }
 
@@ -7296,8 +7340,9 @@ function chokeChoice(z){
  button('The Choke '+sum('fast')+' · Pirates',152,392,201,31,()=>draft[0].short=true,on?warm:panel,'choke')
 }
 function beltFit(planning=false,start=false){
- zoom=start?1.2375:planning?.55:.75
- dx=start?97.5:0;dy=start?97.85:planning?-90:-16
+ if(!start)return fit42(planning?392:cardTop42())
+ zoom=1.2375;dx=97.5;dy=97.85
+ fitted42='2/map/'+cardTop42()
 }
 function chokeArt(){
  let [x,y]=dot(1),[u,v]=dot(6),k=Math.hypot(u-x,v-y)/Math.hypot(328,404)
@@ -8291,7 +8336,7 @@ function shipView(){
  text('⚡ '+watts+'/'+capacity(),182,56,14,warm,'right',53)
  button('?',213,37,48,40,()=>belt?beltGo('neighbors'):go('neighbors'),panel,'neighbors')
  button('Fit',269,37,77,40,()=>{deckZoom=1;deckX=deckY=0})
- let z=deckZoom,X=x=>180+deckX+(x-180)*z,bob=2.3*Math.sin(now/1570),Y=y=>bob+325+deckY+(y-325)*z
+ let z=1.09*deckZoom,X=x=>180+deckX+(x-180)*z,bob=2.3*Math.sin(now/1570),Y=y=>bob+346+deckY+(y-325)*z
  const left=93,topY=164,w=100,h=49
  cells=Array.from({length:12},(_,i)=>({x:X(left+i%2*w),y:Y(topY+(i>>1)*h),w:w*z,h:h*z}))
  const held=drag?.from>=0&&!pinch&&!drag.moved&&g.grid[drag.from]!=null&&!dark34(drag.from)&&(drag.hold||now-drag.time>280)
@@ -8302,7 +8347,7 @@ function shipView(){
    hit(id,X(x),t,W*z,b-t,fn)
   }
  }
- ctx.save();ctx.beginPath();ctx.rect(0,82,360,488);ctx.clip()
+ ctx.save();ctx.beginPath();ctx.rect(0,82,360,624);ctx.clip()
  if(!belt){
   if(!orbs.length)initArt()
   ctx.save();ctx.imageSmoothingEnabled=false
@@ -8397,12 +8442,15 @@ function shipView(){
  }
  walk34(a,area)
  ctx.restore()
+ let shade=ctx.createLinearGradient(0,550,0,710)
+ shade.addColorStop(0,'#04092000');shade.addColorStop(1,'#040920c9');box(0,550,360,156,shade)
+ if(!held&&(belt||!jumpReady()))box(38,593,284,42,'#07142be6',8,'#427080')
  if(held)mid('Drop to swap rooms',594,16,warm)
  else if(!belt&&jumpReady())jumpButton(582)
  else{
-  if(move>=0||hint41('ship'))mid(move>=0?'Tap a lit room to swap. Tap again to cancel.':'Hold to move   ·   Tap a room   ·   Pinch to zoom',585,13,grey)
+  if(move>=0||hint41('ship')){box(18,564,324,24,'#07142bdd',5);mid(move>=0?'Tap a lit room to swap. Tap again to cancel.':'Hold to move   ·   Tap a room   ·   Pinch to zoom',576,13,cream)}
   let v=lv(3),speed=k=>belt?k*(adjacent(0,3)?1.2:1)*1.5:rate(3,k)*60
-  mid('Parts  '+speed(v).toFixed(1)+'/min'+(v<3?'    →    Lv '+(v+1)+': '+speed(v+1).toFixed(1)+'/min':''),609,15,mint)
+  mid('Parts  '+speed(v).toFixed(1)+'/min'+(v<3?'    →    Lv '+(v+1)+': '+speed(v+1).toFixed(1)+'/min':''),614,15,mint)
  }
  if(belt){
   const z=Z()
@@ -8534,7 +8582,7 @@ function repair35(s){
 let showIndex35=1
 function openShop35(){showIndex35=1;go('showroom')}
 function showroom35(){
- top('Ship shop',()=>go('shop'))
+ top('Ship shop',shopBack42)
  const belt=g.sector===2,i=belt?zShop:showIndex35,names=belt?['Dart','Mule','Hornet']:['Sparrow','Dart','Unknown ship']
  const n=names[i],lock=j=>belt?g.goal<[1,5,7][j]:j===2,own=j=>belt?!!byName(names[j]):j<fleet().length
  const locked=lock(i),owned=own(i),select=j=>{if(belt)zShop=j;else showIndex35=j}
@@ -10087,21 +10135,24 @@ function status39(s,x,y,w,h){
 function shop(){
  let b=g.sector===2,i=b?zShip:sel,s=fleet()[i],A=action35,P=plate35,T=text
  if(!s&&b){zShip=0;return shop()}
- top('Fleet')
+ let count=fleet().length;top(count===1?'Fleet · '+s.name:'Fleet')
  button('+ Ship',251,37,98,40,b?()=>{zShop=byName('Mule')?2:1;beltGo('store')}:openShop35,warm,'store35')
- fleet().forEach((u,j)=>{
-  let w=340/fleet().length,x=11+j*w
-  P(x,88,w-3,58,j===i?warm:thin,j===i?'#392637':panel)
-  ship39(u,x+w/2-33,91,64,30,true)
-  T(u.name,x+w/2,133,13,j===i?warm:cream,'center')
-  hit('fleet'+j,x,88,w-3,58,()=>{if(b)zShip=j;else sel=j})
+ if(count>1)fleet().forEach((u,j)=>{
+  let w=(338-4*(count-1))/count,x=11+j*(w+4)
+  P(x,88,w,39,j===i?warm:thin,j===i?'#392637':panel)
+  ship39(u,x+4,95,28,24)
+  hit('fleet'+j,x,88,w,39,()=>{if(b)zShip=j;else sel=j})
+  T(u.name,x+34,108,12,j===i?warm:cream,'left',w-37)
  })
  let r=s.run||s.trip,ready=b?idle30(s):free(s),home=ready&&!s.pos,max=b?spec(s)[2]:100,park=b&&s.park
- if(r)sky35(154,148)
- else{ctx.save();ctx.beginPath();ctx.rect(11,154,338,148);ctx.clip();ctx.drawImage(art.Dock,11,302-338*280/195,338,338*280/195);ctx.restore()}
- ship39(s,44,156+Math.sin(now/800)*2,272,128)
- box(94,276,172,21,'#050c21de',4);mid('Cash on board  '+s.cash+(s.debt?' −'+s.debt:''),287,13,warm)
- let y=309,loc=b?port:idx=>places[idx],l=r?.legs[r.k],fp=b?zFP(s):stats35(s)[3]
+ let y0=count===1?88:134,end=b?302:408
+ ctx.save();ctx.beginPath();ctx.rect(11,y0,338,end-y0);ctx.clip()
+ ctx.imageSmoothingEnabled=false
+ if(r)sky35(y0,end-y0);else ctx.drawImage(art.Dock,11,end-338*280/195,338,338*280/195)
+ ship39(s,24,y0+Math.max(2,(end-y0-189)/2),312,Math.min(179,end-y0-24))
+ ctx.restore()
+  box(94,end-26,172,21,'#050c21de',4);mid('Cash on board  '+s.cash+(s.debt?' −'+s.debt:''),end-15,13,warm)
+ let y=end+7,loc=b?port:idx=>places[idx],l=r?.legs[r.k],fp=b?zFP(s):stats35(s)[3]
  P(11,y,338,119)
  T(r?'Flying to '+loc(l?.b??s.pos):park?'Parked':s.guard?'Guarding Mule':'Docked at '+loc(s.pos),23,y+21,16,cream,'left',202)
  T(r?clock(b?l.rem:r.rem+r.wait):s.repair?'Repair '+clock(s.repair):ready?'Ready':'',335,y+21,14,mint,'right')
@@ -10110,7 +10161,7 @@ function shop(){
  let x=24+j%2*163,h=y+39+36*Math.floor(j/2),c=[warm,sky,mint,violet][j]
  icon35(statKeys35[j],x,h,2,c);T(statKeys35[j],x+19,h+8,13,grey);T(v+(j===1?'%':j===2?' / '+max:''),x+148,h+8,15,c,'right');bar(x,h+21,148,v/[23,200,max,65][j],c,6)
  })
- y=435;P(11,y,338,69);face(s.pilot,22,y+10,48,s.hire);tag(s.pilot?'PILOT':'HIRED PILOT',80,y+22,grey);T(b?zPilot(s):pilotName(s),80,y+45,17)
+ y=end+133;P(11,y,338,69);face(s.pilot,22,y+10,48,s.hire);tag(s.pilot?'PILOT':'HIRED PILOT',80,y+22,grey);T(b?zPilot(s):pilotName(s),80,y+45,17)
  T('›',321,y+34,28,mint)
  hit('pilot',11,y,338,69,()=>{sel=zShip=i;go('pilot36')})
  y=511;let install=home&&b&&g.stock[6]>=2&&s.gun<(spec(s)[3]?3:2)
@@ -10363,6 +10414,72 @@ function hangar41(){
  })
 }
 
+// Eligibility follows the shop. Never reserve a row just for a distant unlock.
+function nextShip42(){
+ const ships=fleet(),belt=g.sector===2
+ if(ships.length>=4)return
+ const index=belt?['Dart','Mule','Hornet'].findIndex(n=>!byName(n)):0
+ if(index<0||!belt&&ships.length!==1)return
+ const name=['Dart','Mule','Hornet'][index],price=belt?beltData.ships[name][3]||650:240
+ const goal=[1,5,7][index]
+ const missing=[g.money<price?price+' Cr':'',belt?(g.goal<goal?'G'+goal:''):(g.record<4?'4 Rep':''),
+  belt?(ships.filter(s=>!s.park).length>=lv(1)?'Free a bay':''):(lv(1)<2?'Hangar Lv 2':'')].filter(Boolean)
+ if(missing.length>1)return
+ let label=!missing.length?'Buy · '+price+' Cr':!belt&&missing[0].startsWith('Hangar')?'Hangar Lv 2  ·  4 Rep':missing[0]
+ return {index,name,label,ready:!missing.length}
+}
+let shopOrigin42=false
+function shopBack42(){if(shopOrigin42)home();else go('shop')}
+function previewShip42(next,grid){
+ const x=grid&&fleet().length===3?182:10,w=grid?168:340,y=631,a=x+(grid?59:92),c=next.ready?mint:grey
+ box(x,y,w,62,'#0c1932d9',7,next.ready?mint:thin)
+ ctx.save();ctx.globalAlpha=next.ready?.9:.57
+ ship39(next,x+4,y+9,grid?51:68,44);ctx.restore()
+ text(next.name,a,y+19,16,c);text(next.label,a,y+43,grid?12:14,c,'left',grid?92:188)
+ if(!next.ready)icon35('Lock',x+w-(grid?38:56),y+14,grid?2:3,warm)
+ text('›',x+w-15,y+31,21,warm)
+ hit('nextShip',x,y,w,62,()=>{
+  if(g.sector===2){zShop=next.index;beltGo('store')}else openShop35()
+  shopOrigin42=true
+ })
+}
+function cardTop42(){return fleet().length===1&&!nextShip42()?631:562}
+function trackHeight42(t){
+ return t.legs.length>4?58*Math.ceil(t.legs.length/2):47*t.legs.length
+}
+function mapBottom42(){
+ if(view==='route')return 392
+ if(view==='track'){
+  const t=trip40(current())
+  if(t)return 694-trackHeight42(t)-(t.wait||g.sector!==2&&rushClock(t)!==null?79:48)
+ }
+ const extra=g.sector!==2&&(g.miraOpen&&!g.oldKey||g.epilogue&&g.oldKey&&fleet().every(free))
+ return cardTop42()-(extra?43:0)
+}
+function shade42(y){
+ const shade=ctx.createLinearGradient(0,y-42,0,708)
+ shade.addColorStop(0,'#02091a00');shade.addColorStop(1,'#020619cd')
+ box(0,y-42,360,750-y,shade)
+}
+let fitted42=''
+function fit42(bottom=mapBottom42()){
+ const belt=g.sector===2
+ dx=0
+ if(bottom<470){
+  zoom=(bottom-122)/(belt?502:446)
+  dy=(bottom+71)/2-326
+ }else{
+  zoom=belt?Math.min(.82,.76+(bottom-562)/790):Math.min(1.075,.94+(bottom-562)/510)
+  dy=(belt?-6:3)+(bottom-562)*.51
+ }
+ fitted42=g.sector+'/'+view+'/'+bottom
+}
+function prepareMap42(){
+ const b=mapBottom42(),key=g.sector+'/'+view+'/'+b
+ if(fitted42!==key)fit42(b)
+ return b
+}
+
 const pages={jobDetail:jobDetail41,hangar41,forgeCrew:forgeCrew38,forgeLevel:forgeLevel38,forge:workshop36,pilot36:pilot36,map:mainMap,board,track,route,ship:shipView,room:roomView,shop,showroom:showroom35,gear:gear41,weapon35:gear41,supplies:supplies35,crew,goals,neighbors:neighborGuide}
 let audio,gate='splash',born=Date.now(),report=null
 g=restore()
@@ -10491,20 +10608,23 @@ function position(z,x,y){
   deckZoom=clamp(z,.8,3);let m=Math.max(0,deckZoom-1)
   deckX=clamp(x,-180*m,180*m);deckY=clamp(y,-245*m,245*m)
  }else{
-  if(g.sector===2){zoom=clamp(z,.55,2.65);dx=clamp(x,-165*zoom,165*zoom);dy=clamp(y,-240*zoom-80,240*zoom);return}
-  zoom=clamp(z,.6,2.65);dx=clamp(x,-140*zoom,140*zoom);dy=clamp(y,-240*zoom-80,240*zoom)
+  const belt=g.sector===2,bottom=mapBottom42()
+  zoom=clamp(z,belt?.5:.55,2.65)
+  const wide=(belt?165:140)*zoom,mid=(83+bottom)/2-326
+  const extent=Math.max(35,245*zoom-(bottom-83)/2+75)
+  dx=clamp(x,-wide,wide);dy=clamp(y,mid-extent,mid+extent)
  }
 }
 function magnify(start,x,y,a,b,f){
- const [old,u,v]=start,cy=view==='ship'?325:326
- const ratio=clamp(old*f,view==='ship'?.8:g.sector===2?.55:.6,view==='ship'?3:2.65)/old
+ const [old,u,v]=start,cy=view==='ship'?346:326
+ const ratio=clamp(old*f,view==='ship'?.8:g.sector===2?.5:.55,view==='ship'?3:2.65)/old
  position(old*ratio,a-180-(x-180-u)*ratio,b-cy-(y-cy-v)*ratio)
 }
 function pair(){
  let [[x,y],[a,b]]=pointers.values()
  return [(x+a)/2,(y+b)/2,Math.max(1,Math.hypot(x-a,y-b))]
 }
-function pannable(y){return !modal37&&g.forge?.intro!=='card'&&!departing32&&(g.sector!==2||!Z().end&&!Z().q.length)&&!bagOpen&&!settings&&!guided&& !gate&&!report&&help<0&&!head()&&!offer&&!g.end&&y>81&&y<({route:393,map:545,ship:570}[view]||0)}
+function pannable(y){return !modal37&&g.forge?.intro!=='card'&&!departing32&&(g.sector!==2||!Z().end&&!Z().q.length)&&!bagOpen&&!settings&&!guided&& !gate&&!report&&help<0&&!head()&&!offer&&!g.end&&y>81&&y<({route:393,map:mapBottom42(),track:mapBottom42(),ship:573}[view]||0)}
 cv.onwheel=e=>{
  let [x,y]=at(e)
  if(!pannable(y))return
