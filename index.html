@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 3.8 · The Bazaar Belt</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 3.8.1 · The Bazaar Belt</title>
 <style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.save-code{position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
@@ -859,14 +859,14 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='3.8'
+const buildLabel='3.8.1'
 const KEY='cosmic.the.rim',rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
 const people=['Pip','Gus','Nox','Bea','Miko','Taz'],ship=i=>({name:i?'Dart':'Sparrow',pos:0,pilot:0,cash:0,debt:0,repair:0,dur:100,up:[1,1,1],mods:[],boost:0,hire:pick(people)});
 function fresh(){return {version:38,play:0,times:{},sector:1,cardCount:0,timer:0,guide:1,tipped:[],active:0,now:Date.now(),boards:{},historyBoards:{},serial:0,goal:1,stock:[0,0,0,0],flights:0,elapsed:0,money:110,rep:0,done:0,record:0,parts:0,pets:0,ships:[ship(0)],crew:0,staff:[null,3,2],grid:[1,1,3,0,null,null],lv:[1,1,0,1,0,0],inspired:[0,0,0],queue:[{scene:'intro',n:0}],seen:[],loan:1500,history:[],paid:false,core:false,delay:0,notes:[],marks:{}}}
 let g
-const add=q=>g.queue.push(q),head=()=>g.queue[0],fleet=()=>g.ships,busy=p=>p&&fleet().some(s=>s.pilot===p&&(s.trip||s.pos||s.run||s.guard)),lv=r=>r===8?g.forge?.level||0:g.lv[r],staff=r=>g.staff.slice(1,g.crew+1).some((v,i)=>v===r&&!busy(i+1)),power=()=>lv(8)+g.lv.slice(1).reduce((a,b)=>a+b,0),capacity=()=>6+4*(lv(0)-1);
+const add=q=>g.queue.push(q),head=()=>g.queue[0],fleet=()=>g.ships,busy=p=>p&&fleet().some(s=>s.pilot===p&&(s.trip||s.pos||s.run||s.guard)),lv=r=>r===8?g.forge?.level||0:g.lv[r],staff=r=>g.staff.slice(1,g.crew+1).some((v,i)=>v===r&&!busy(i+1)),power=()=>g.lv.slice(1).reduce((a,b)=>a+b,0),capacity=()=>6+4*(lv(0)-1);
 function expand(){if(g.grid.length<(g.sector===2?12:10))g.grid.push(null,null)}
 function build(r,slot){
  if(lv(r)||!g.grid.includes(null))return false
@@ -4336,8 +4336,8 @@ function goals(){
  const n=g.goal
  if(g.forge&&!g.forge.done&&!g.forge.later&&!jumpReady()){
   mid("Open Grandpa's back room",171,21,warm)
-  let full=!lv(8)&&power()>=capacity()
-  wrap(full?'Need ⚡ 1 · upgrade the Reactor':lv(8)?'Connect the cargo door to the Press. Make one Hull plate for +20 Cr.':"Use Grandpa’s key. Free · ⚡ 1. Make a Hull plate for +20 Cr.",30,234,300,17,cream,24)
+  let full=false
+  wrap(full?'Need ⚡ 1 · upgrade the Reactor':lv(8)?'Connect the cargo door to the Press. Make one Hull plate for +20 Cr.':"Use Grandpa’s key. Free. Make a Hull plate for +20 Cr.",30,234,300,17,cream,24)
   button(full?'Upgrade Reactor':'Open The Forge',16,353,328,54,full?()=>{room=g.grid.indexOf(0);go('room')}:openForge36,warm)
   button('Forge guide',16,503,328,48,()=>modal37='card',sky)
   button('Skip for now',16,428,328,48,()=>g.forge.later=true)
@@ -8303,7 +8303,7 @@ function shipView(){
     text(Math.floor(g.stock[r]),x+W-4,y+7,11,mint,'right')
     if(g.stock[r]>=1&&r!==6){box(x+W-28,y+19,27,26,ink,3,mint);text('↓',x+W-15,y+32,17,mint,'center')
      area('collect'+r,x+W-30,y+13,30,34,()=>collect(r,X(x+W-14),Y(y+26)))}
-   }else text('⚡'+(r?lv(r):capacity()),x+W-3,y+7,10,warm,'right')
+   }else text(r===8?'':'⚡'+(r?lv(r):capacity()),x+W-3,y+7,10,warm,'right')
    for(let j of [i+2,i%2?-1:i+1]){
     if(a[j]==null||a[j]===-1)continue
     let b=benefits[[r,a[j]].sort().join('')]
@@ -9364,7 +9364,7 @@ function restoreForge38(d){
 }
 function unlockRoom38(){
  if(lv(8))return true
- if(!g.forge||(g.sector===2?zPower():power())>=capacity())return false
+ if(!g.forge)return false
  install38(g);return true
 }
 const shelf38=()=>5+5*lv(8),duration38=k=>[0,0,0,180,120,240,300][k]
@@ -9568,7 +9568,7 @@ const sold36=i=>Math.max(0,(g.giftStock36?.[i]||0)-(g.returns36||0))
 let selected36=-1,panel36='',worker36=null
 function openForge36(){
  if(!g.forge)return note('Buy the Dart first.')
- if(!unlockRoom38()){if(g.sector===2)return note('Need ⚡ 1 · upgrade the Reactor');g.forge.later=false;go('goals');return}
+ if(!unlockRoom38()){g.forge.later=false;go('goals');return}
  selected36=-1;panel36='';room=g.grid.indexOf(8);go('forge')}
 function pilot36(){
  top('Choose pilot',()=>go('shop'))
@@ -9798,11 +9798,11 @@ function forgeLevel38(){
  top('The Forge',openForge36)
  pic('wall-0',18,104,324,122);pic('Press-running',114,151,132,132)
  let v=lv(8),cost=v*150,p=g.sector===2?zPower():power()
- mid('Level '+v+'  ·  ⚡ '+v,316,22,warm)
+ mid('Level '+v+'  ·  Own power',316,22,warm)
  mid((v+3)+' × 7 grid   ·   Shelf '+shelf38()+' each',357,17)
- mid('Machine speed +'+15*(v-1)+'%   ·   Power '+p+'/'+capacity(),390,16,sky)
+ mid('Machine speed +'+15*(v-1)+'%   ·   Grandpa\'s generator',390,16,sky)
  if(v<3)mid('Next  ·  +15% speed, +1 column, +5 shelf',448,15)
- button(v===3?'Max level':p>=capacity()?'Upgrade Reactor first':'Upgrade  ·  '+cost+' Cr  ·  ⚡ +1',18,487,324,56,v<3&&p<capacity()?()=>spend(cost,0,()=>g.forge.level++,'The Forge','Level '+v+' → '+(v+1),'Machine speed +15%  ·  Shelf +5  ·  ⚡ +1'):null,mint,'upgrade')
+ button(v===3?'Max level':'Upgrade  ·  '+cost+' Cr',18,487,324,56,v<3?()=>spend(cost,0,()=>g.forge.level++,'The Forge','Level '+v+' → '+(v+1),'Machine speed +15%  ·  Shelf +5'):null,mint,'upgrade')
  button('Move room',18,568,324,56,()=>{returnShip38();move=g.grid.indexOf(8)})
 }
 
