@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 3.9 · The Bazaar Belt</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 3.9.1 · The Bazaar Belt</title>
 <style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.save-code{position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
@@ -859,7 +859,7 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='3.9'
+const buildLabel='3.9.1'
 const KEY='cosmic.the.rim',rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
@@ -7974,6 +7974,7 @@ function checkpoint(stage){
  let d=migration(clone(g));g=old;dev='';applyImport(d);if(g===d&&stage==='machines')openForge36()
  }catch(e){g=old;notice='Skip unavailable';dev='';console.warn(e)}
 }
+function rich39(){if(!g||!g.test)return;g.money=Math.max(g.money||0,25000);g.parts=Math.max(g.parts||0,80);g.rep=Math.max(g.rep||0,99);g.stock[2]=Math.max(g.stock[2]||0,20);g.stock[3]=Math.max(g.stock[3]||0,20);g.stock[6]=Math.max(g.stock[6]||0,30);if(g.forge&&g.forge.done)for(let k of [0,1,2])g.forge.stock[k]=Math.max(g.forge.stock[k]||0,20);try{if(g.sector===2){let z=Z();z.rep=Math.max(z.rep||0,50)}}catch(e){}}
 function developer(){
  mid('Developer',140,23,warm)
  if(dev==='pin'){
@@ -7992,9 +7993,9 @@ function developer(){
  mid(notice,637,13)
  }else{
  ;['Jump Ready · G13','The Bazaar Belt','Family Freight','Restore my save','Playtime log','The Forge · Start','The Forge · All machines','Belt · Forge + 2 drones'].forEach((l,i)=>button(l,27,158+i*55,306,51,()=>{
- if(i===7)return checkpoint(4)
- if(i>=5)return checkpoint(i===5?'start':'machines')
- if(i<3)return checkpoint(i+1)
+ if(i===7){checkpoint(4);return rich39()}
+ if(i>=5){checkpoint(i===5?'start':'machines');return rich39()}
+ if(i<3){checkpoint(i+1);return rich39()}
  if(i===4){dev='log';logOffset=0;return}
  try{let d=migration(JSON.parse(localStorage.getItem(backupKey)));dev='';applyImport(d);if(g===d)localStorage.removeItem(backupKey)}catch{notice='No backup yet'}
  },i===3?warm:panel))
