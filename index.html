@@ -3170,7 +3170,7 @@ function crew(){
    let y=152+109*g.crew,n=g.group.at(-1)
    box(15,y,330,88,panel,7,thin);pic(g.crew===3?'selfie4':'selfie3',22,y+11,66,66,8)
    text('Marigold',101,y+23,18,mint);if(g.groupNew)dotBadge(319,y+24)
-   text(groups31['GC'+n][0][0],101,y+54,14,cream,'left',226)
+   text(groups31['GC'+n][0][0].replace(' ',': '),101,y+54,14,cream,'left',226)
    hit('group36',15,y,330,88,()=>{g.groupNew=false;groupPage=g.group.length-1;app='Group';typing36=null})
   }
   for(let p=1;p<=g.crew;p++){
@@ -3319,24 +3319,29 @@ function groupView(){
  pic(g.crew===3?'selfie4':'selfie3',21,144,54,54,7)
  text(g.gcReply?.[1]?(Number(g.gcReply[1])===2?'Marigold Family 🐙':'Marigold Family Business'):'Marigold',85,159,17,warm)
  text('Ozzi · Vela · Troy'+(g.crew===3?' · Brix':''),85,184,14,grey)
- let y=next||sent?609:491
+ let bottom=(next||sent?609:491)-(next?48:0)
+ ctx.font='bold 14px Arial'
+ let laid=lines.slice(0,a.shown).map(l=>{
+  let [who,...words]=l.split(' '),mine=who==='Troy',rows=['']
+  for(let w of words){let t=(rows.at(-1)+' '+w).trim();if(ctx.measureText(t).width>222)rows.push(w);else rows[rows.length-1]=t}
+  return {who,mine,rows,h:26+17*rows.length,w:24+Math.max(104,...rows.map(r=>ctx.measureText(r).width))}
+ })
+ let y=Math.min(208,bottom-laid.reduce((v,b)=>v+b.h+6,0))
+ for(let {who,mine,rows,h,w} of laid){
+  let x=mine?331-w:68
+  if(y>=201){
+   if(!mine)face(who==='Ozzi'?1:who==='Brix'?3:2,21,y+2,39)
+   box(x,y,w,h,mine?mint:'#203559',5,mine?mint:'#44618a')
+   text(who,x+10,y+12,11,mine?ink:who==='Ozzi'?violet:sky)
+   text(stampTime(g.groupTime36?.[n]||now),x+w-9,y+12,10,mine?ink:grey,'right')
+   rows.forEach((r,i)=>text(r,x+10,y+30+17*i,14,mine?ink:cream,'left',224))
+  }
+  y+=h+6
+ }
  if(next){
   if(now%270<36&&now-lastKey>180){lastKey=now;sound('typing')}
-  text(next.split(' ')[0]+' is typing',26,588,14,mint)
-  for(let j=0;j<3;j++)box(140+13*j,585-4*Math.sin(now/150-j),6,6,mint)
-  y-=48
- }
- for(let l of lines.slice(0,a.shown).reverse()){
-  let [who,...words]=l.split(' '),mine=who==='Troy',rows=['']
-  ctx.font='bold 14px Arial'
-  for(let w of words){let t=(rows.at(-1)+' '+w).trim();if(ctx.measureText(t).width>222)rows.push(w);else rows[rows.length-1]=t}
-  let h=26+17*rows.length,w=24+Math.max(104,...rows.map(r=>ctx.measureText(r).width)),x=mine?331-w:68
-  y-=h+6;if(y<201)break
-  if(!mine)face(who==='Ozzi'?1:2,21,y+2,39)
-  box(x,y,w,h,mine?mint:'#203559',5,mine?mint:'#44618a')
-  text(who,x+10,y+12,11,mine?ink:who==='Ozzi'?violet:sky)
-  text(stampTime(g.groupTime36?.[n]||now),x+w-9,y+12,10,mine?ink:grey,'right')
-  rows.forEach((r,i)=>text(r,x+10,y+30+17*i,14,mine?ink:cream,'left',224))
+  text(next.split(' ')[0]+' is typing',26,y+21,14,mint)
+  for(let j=0;j<3;j++)box(140+13*j,y+18-4*Math.sin(now/150-j),6,6,mint)
  }
  if(!next&&!sent)opts.forEach(([line,reply,side],i)=>button(line,17,497+i*55,326,49,()=>{
   if(g.gcReply?.[n])return
@@ -9392,8 +9397,8 @@ function kick36(m){
 function finish36(k){
  let f=g.forge
  if(k===4){
- if(g.parts>=80)return false
- g.parts++
+ if(g.parts>=80&&f.done)return false
+ if(g.parts<80)g.parts++
  if(!f.done){f.done=true;g.money+=20;g.reward='SUCCESS   Workshop clean   +20 Cr';(g.times??={})['Workshop']=g.play;if(typeof tip34==='function')tip34(12)}
  }else{if(f.stock[k]>=10)return false;f.stock[k]++}
  f.made[k]++;return true
@@ -9429,7 +9434,7 @@ function factory36(dt,off){
   let k=m.type===3?(m.coil?3:2):m.type-1,product=[4,3,5,6][k]
   if(!f.stock[k]||k>=2&&!g.parts)continue
   let pending=f.moving.filter(x=>x.out&&x.k===product).length
-  if((product===4?g.parts:f.stock[product])+pending>=(product===4?80:10))continue
+  if((product===4?(f.done?g.parts:0):f.stock[product])+pending>=(product===4?80:10))continue
   for(let start of [6,18,30]){
    let path=path36(start)
    if(!path?.length||next36(path.at(-1),t[path.at(-1)].dir)!==i)continue
@@ -9525,6 +9530,7 @@ function workshop36(){
  let f=g.forge
  if(!f)return shipView()
  top('The Forge',()=>go('ship'))
+ button('?',170,36,42,41,()=>{selected36=-1;panel36='help'},sky)
  button('Workshop '+lv(3),219,36,134,41,()=>{room=g.grid.indexOf(3);go('room')})
  ctx.save();ctx.scale(12/13,12/13);ctx.imageSmoothingEnabled=false
  function tap(id,x,y,w,h,fn){hit(id,x*12/13,y*12/13,w*12/13,h*12/13,fn)}
@@ -9663,7 +9669,7 @@ function board(d,first){
    }else{
     plate35(10,599,370,90)
     let connected=[6,18,30].some(start=>{let a=path36(start);return a?.length&&next36(a.at(-1),t[a.at(-1)].dir)===i})
-    let status=m.jam?'Jammed':m.work?Math.max(0,Math.ceil(([0,20,30,45][m.type]-m.work)/speed36(i)))+'s':m.incoming!=null?'Loading':!connected?'Connect a belt':'Idle'
+    let status=m.jam?'Jammed':m.work?Math.max(0,Math.ceil(([0,20,30,45][m.type]-m.work)/speed36(i)))+'s':m.incoming!=null?'Loading':!connected?'Connect a belt':!f.stock[m.type===3?(m.coil?3:2):m.type-1]?'No '+goods36[m.type===3?(m.coil?3:2):m.type-1]:m.type===1&&f.done&&g.parts>=80?'Parts full':m.type>1&&f.stock[[0,0,3,m.coil?6:5][m.type]]>=10?'Shelf full':'Idle'
     label(tools36[m.type]+'   '+['→','↓','←','↑'][m.dir]+(m.type?'   ·   ×'+speed36(i).toFixed(2)+'   ·   '+status:''),195,625,17,warm)
     let line=['Tap again to rotate','Scrap → Parts  ·  20s','Ore → Metal bar  ·  30s',m.coil?'Metal bar + Parts → Engine coil':'Sea glass + Parts → Glow lamp'][m.type]
     label(m.jam?(m.kick?'One more kick!':'Kick it twice!'):line,195,662,16)
@@ -9681,7 +9687,14 @@ function board(d,first){
    btn('build36','Build',124,701,120,()=>selected36=[6,7,...Array.from({length:42},(_,i)=>i)].find(i=>!t[i])??0,true)
    btn('shelf36','Shelf',251,701,129,()=>panel36='shelf')
   }
-  if(panel36){
+  if(panel36==='help'){
+   hits=[];box(0,0,390,845,'#050918ba');plate35(14,80,362,680,warm)
+   label('How the Forge works',195,115,22)
+   ;[['1','Scrap waits at the cargo door on the left wall.'],['2','Lay Conveyors from the door to a machine. Tap a Conveyor twice to turn it.'],['3','The Press turns Scrap into Parts. Parts go to storage (max 80).'],['4','Out of Scrap? Special tab at Rustwater: Supply run.'],['5','A red ! means jammed. Tap the machine twice.'],['6','Put crew on the Workshop. They work faster.'],['7','Tap a machine to see what it needs.']].forEach(([n,t],i)=>{
+    let y=160+i*74;box(30,y,34,34,warm,6);label(n,47,y+17,18,ink);wrap(t,78,y+10,280,16,cream,20)
+   })
+   btn('close36','Got it',27,699,336,()=>panel36='',true)
+  }else if(panel36){
    hits=[];box(0,0,390,845,'#050918ba');plate35(14,80,362,680,warm)
    label('Cargo & shelf',195,115,22)
    goods36.forEach((name,k)=>{
