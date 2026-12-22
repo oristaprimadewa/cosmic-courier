@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.2 · The Bazaar Belt</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.2.1 · The Bazaar Belt</title>
 <style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.save-code{position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
@@ -859,7 +859,7 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='4.2'
+const buildLabel='4.2.1'
 const KEY='cosmic.the.rim',rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
@@ -3643,7 +3643,9 @@ function space(){
   ctx.restore()
  }
 }
-function dot(i){let [x,y]=g.sector===2?[(beltPos[i][0]-180)/.75,(beltPos[i][1]-310)/.75]:points[i];return [180+dx+x*zoom,326+dy+y*zoom]}
+function radius42(i){return (g.sector===2?[21,22,19,23,22,24,22,23]:[21,24,26,21,22,18,19,19,19])[i]}
+function world42(i){return g.sector===2?[(beltPos[i][0]-180)/.75,(beltPos[i][1]-310)/.75]:points[i]}
+function dot(i){let [x,y]=world42(i);return [180+dx+x*zoom,326+dy+y*zoom]}
 function detour40(a,b,short){
  return g.sector===2&&!short&&((a===6&&b<=2)||(b===6&&a<=2))
 }
@@ -3667,7 +3669,7 @@ function drawMap(planning=false){
  else fleet().forEach(s=>trip40(s)?.legs.slice(trip40(s).k).forEach(l=>trail(l.a,l.b,l.r,0,l.short)))
  if(belt)chokeArt()
  ;(belt?beltPos:points).forEach((_,i)=>{
- let [x,y]=dot(i),r=(belt?[21,22,19,23,22,24,22,23]:[21,24,26,21,22,18,19,19,19])[i]*zoom
+ let [x,y]=dot(i),r=radius42(i)*zoom
  if(belt&&i){
   ctx.save();ctx.translate(x,y);ctx.scale(r/20,r/20)
   glow(0,0,43,['','#ffa455','#ce9772','#37ffe1','#ff572b','#87ef90','#60caff','#ff2949'][i]+'60')
@@ -4183,7 +4185,7 @@ function preview(i){
  if(n>=0)return openBoard(n)
  chosen=i;peek=true;tab=0;go('board')
 }
-function startRoute(){go('route');fit42()}
+function startRoute(){go('route');fitted42=''}
 function stopAt(at){
  if(g.sector===2&&soloJob(draft)&&draft.length>1+Number(soloJob(draft).a!==current().pos))return note("Dedicated flight · clear route first")
  if(at===8&&(g.survey||!draft.some(o=>o.jobs.some(x=>x.key==='survey'))||draft.some(o=>o.at===8)))return note(g.survey?'Silent Wreck · Nothing left here.':g.crew?'Silent Wreck: take the Survey job at Marigold first. Ozzi flies.':'Silent Wreck: take the Survey job at Marigold first.')
@@ -4193,7 +4195,7 @@ function stopAt(at){
  draft.push({at,jobs:[]});sound('crate')
 }
 function requiredStops(){return routeData(current(),route41()).missing}
-function slotAt(x,y){return draft.map((_,i)=>({i,x:9+i%4*86,y:424+Math.floor(i/4)*73})).find(o=>o.i&&x>=o.x&&x<=o.x+83&&y>=o.y&&y<=o.y+70)}
+function slotAt(x,y){return draft.map((_,i)=>({i,x:9+i%4*86,y:stopTop42()+Math.floor(i/4)*73})).find(o=>o.i&&x>=o.x&&x<=o.x+83&&y>=o.y&&y<=o.y+70)}
 function waitingForDeposit(){let s=fleet()[0];return free(s)&&s.pos&&s.cash&&!s.draft?.some(o=>o.jobs.length)}
 function mainMap(){
  let belt=g.sector===2,places=ports40()
@@ -4307,19 +4309,18 @@ function route(){
  top(s.name+' · '+pilotName(s),()=>{returnPage='map';showBoard(Math.min(slot,draft.length-1))})
  sprite(s.name,213,39,60,36)
  button('Clear',277,37,73,41,()=>{draft=s.draft=empty(s);draft[0].jobs=clone(s.hold||[])})
- drawMap(true);shade42(393);box(0,393,360,31,'#071126da')
- if(belt&&z.choke)chokeChoice(z)
- else if(belt&&z.legs.some(l=>l.short))mid('The Choke · required for combat',409,13,warm)
- else if(!belt&&(g.delay||z.rushLate)){
-  if(g.delay)mid('+'+g.delay+'s delay · '+(g.delayWhy||'Crew break'),409,14,warm)
-  if(z.rushLate){
-   let y=g.delay?372:409
-   box(13,y-14,334,28,'#421e31',5,red);mid('Rush late · half pay',y,15,red)
-   hit('late',13,y-14,334,28,()=>help=29)
-  }
- }else if(hint41('route'))mid('Tap a planet to add   ·   Tap a stop for jobs   ·   Hold to swap',409,12,grey)
+ const rows=routeOverlay42(z)
+ drawMap(true);shade42(routeTop42)
+ rows.forEach((kind,i)=>{
+  const y=routeTop42+i*34
+  if(kind==='choice')chokeChoice(z,y)
+  if(kind==='combat')routeLabel42('The Choke · required for combat',y,13)
+  if(kind==='delay')routeLabel42('+'+g.delay+'s delay · '+(g.delayWhy||'Crew break'),y)
+  if(kind==='late')button('Rush late · half pay',84,y,192,31,()=>help=29,red,'late')
+  if(kind==='hint')routeLabel42('Tap a planet to add   ·   Tap a stop for jobs   ·   Hold to swap',y,12,grey)
+ })
  stops.forEach((o,i)=>{
-  let x=9+i%4*86,y=424+Math.floor(i/4)*73,l=z.legs[i],h=drag?.slot&&now-drag.time>300&&slotAt(drag.tx,drag.ty)?.i===i
+  let x=9+i%4*86,y=stopTop42()+Math.floor(i/4)*73,l=z.legs[i],h=drag?.slot&&now-drag.time>300&&slotAt(drag.tx,drag.ty)?.i===i
   let load=l?.w??z.cargo.reduce((n,x)=>n+(x.start<=i&&x.stop>i?(belt?x.kg:x.w):0),0)
   let heavy=load>(belt?zLoad(s):maxLoad(s,s.pilot))
   if(heavy&&screenVisit!==heavyVisit41){heavyVisit41=screenVisit;note('Too heavy at '+places[o.at])}
@@ -4338,7 +4339,10 @@ function route(){
  box(10,568,340,34,panel,6,thin)
  text('Pay '+z.gross+'   ·   Fees '+(z.cost+(belt?0:s.debt))+'   ·   '+clock(z.eta)+'   ·   −'+z.wear+' Dur',19,585,14,cream,'left',255)
  text(zones[r],340,585,12,colors[r],'right')
- if(z.err){box(10,568,340,34,ink,6,red);mid(z.err,585,14,red)}
+ if(z.missing.length&&z.err.startsWith('Add ')){
+  const at=z.missing[0]
+  button('Add '+places[at],10,568,340,34,()=>stopAt(at),mint,'addStop')
+ }else if(z.err){box(10,568,340,34,ink,6,red);mid(z.err,585,14,red)}
  action35('Bag','Bag '+(s.loadout?.length?'✓':g.bag?.reduce((a,b)=>a+b,0)||0),10,650,103,49,()=>bagOpen=true,panel,'bag')
  if(z.issue.startsWith('Your route'))return button('Remove stop',117,650,233,49,()=>cleanRoutes(g),warm,'removeStop')
  action35('Launch','Launch  ›',117,650,233,49,z.err?null:()=>{if(belt?launchBelt(s,stops):dispatch(sel,stops)){sound('crate');home()}},mint,'launch')
@@ -7333,17 +7337,13 @@ function beltActions(a,n,o){
  if(extra&&n===5)y=586
  if(extra&&!current().pos&&current().gun&&g.stock[6]>=1)button(extra.extra?'+'+zExtra(current(),extra)+' armed':'Fill spare kg',180,586,168,39,()=>extra.extra=!extra.extra,sky,'extra')
 }
-function chokeChoice(z){
+function chokeChoice(z,y){
  let choices=z.legs.filter(l=>l.safe),sum=k=>clock(choices.reduce((n,l)=>n+l[k],0))
  let on=draft[0].short
- button('Detour '+sum('safe'),7,392,141,31,()=>draft[0].short=false,on?panel:mint,'safe')
- button('The Choke '+sum('fast')+' · Pirates',152,392,201,31,()=>draft[0].short=true,on?warm:panel,'choke')
+ button('Detour '+sum('safe'),7,y,141,31,()=>draft[0].short=false,on?panel:mint,'safe')
+ button('The Choke '+sum('fast')+' · Pirates',152,y,201,31,()=>draft[0].short=true,on?warm:panel,'choke')
 }
-function beltFit(planning=false,start=false){
- if(!start)return fit42(planning?392:cardTop42())
- zoom=1.2375;dx=97.5;dy=97.85
- fitted42='2/map/'+cardTop42()
-}
+function beltFit(){fit42(cardTop42())}
 function chokeArt(){
  let [x,y]=dot(1),[u,v]=dot(6),k=Math.hypot(u-x,v-y)/Math.hypot(328,404)
  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(v-y,u-x)-Math.atan2(404,328));ctx.scale(k,k)
@@ -7819,7 +7819,7 @@ let giftPage39=0
 let routeBag=false,zShip=0,zRoom=0,zSwap=-1,zShop=0,zFocus=0,zBook=0
 const port=i=>beltData.ports[i],zPilot=s=>s.pilot?pilotNames[s.pilot]:s.hire
 function beltGo(v){if(v!=='bag')routeBag=false;if(v==='map'&&view==='route')beltFit();go(v==='phone'?'crew':v==='fleet'?'shop':v);drag=null;help=-1;zSwap=-1}
-function beltReset(){sel=0;app='Chats';who=1;zShip=zFocus=zShop=giftPage39=zBook=0;beltFit(false,true);beltGo('map')}
+function beltReset(){sel=0;app='Chats';who=1;zShip=zFocus=zShop=giftPage39=zBook=0;beltFit();beltGo('map')}
 function beltRoom(i){zRoom=i;beltGo('room')}
 function zIcon(s,x,y,k=1){ship39(s,x-21*k,y-12*k,42*k,24*k,k<2)}
 function zTitle(title,back){
@@ -10448,7 +10448,7 @@ function trackHeight42(t){
  return t.legs.length>4?58*Math.ceil(t.legs.length/2):47*t.legs.length
 }
 function mapBottom42(){
- if(view==='route')return 392
+ if(view==='route')return routeTop42
  if(view==='track'){
   const t=trip40(current())
   if(t)return 694-trackHeight42(t)-(t.wait||g.sector!==2&&rushClock(t)!==null?79:48)
@@ -10461,16 +10461,44 @@ function shade42(y){
  shade.addColorStop(0,'#02091a00');shade.addColorStop(1,'#020619cd')
  box(0,y-42,360,750-y,shade)
 }
+// Reserve only the rows actually painted, including the optional messages.
+let routeTop42=0
+function stopTop42(){return route41().length>4?422:495}
+function routeOverlay42(z){
+ const belt=g.sector===2,rows=[]
+ if(belt&&z.choke)rows.push('choice')
+ else if(belt&&z.legs.some(l=>l.short))rows.push('combat')
+ else if(!belt&&(g.delay||z.rushLate)){
+  if(g.delay)rows.push('delay')
+  if(z.rushLate)rows.push('late')
+ }else if(hint41('route'))rows.push('hint')
+ routeTop42=stopTop42()-34*rows.length
+ return rows
+}
+function routeLabel42(t,y,size=14,color=warm){
+ ctx.font='bold '+size+'px Arial, sans-serif'
+ const w=Math.min(324,Math.ceil(ctx.measureText(t).width)+20)
+ box(180-w/2,y,w,28,'#071126e8',6)
+ mid(t,y+14,size,color,w-16)
+}
 let fitted42=''
 function fit42(bottom=mapBottom42()){
  const belt=g.sector===2
  dx=0
- if(bottom<470){
-  zoom=(bottom-122)/(belt?502:446)
-  dy=(bottom+71)/2-326
- }else{
+ if(view==='map'){
   zoom=belt?Math.min(.82,.76+(bottom-562)/790):Math.min(1.075,.94+(bottom-562)/510)
   dy=(belt?-6:3)+(bottom-562)*.51
+ }else{
+  // World bounds include planet radii. Leave room for the ! marker and names.
+  // At larger scales Pell’s Rock reaches the Fit button on the right.
+  const top=!belt&&bottom>505?123:106,end=bottom-30
+  let lo=Infinity,hi=-Infinity
+  ports40().forEach((_,i)=>{
+   const y=world42(i)[1],r=radius42(i)
+   lo=Math.min(lo,y-r);hi=Math.max(hi,y+r)
+  })
+  zoom=Math.min(belt?.88:1.075,(end-top)/(hi-lo))
+  dy=(top+end-(lo+hi)*zoom)/2-326
  }
  fitted42=g.sector+'/'+view+'/'+bottom
 }
@@ -10624,7 +10652,7 @@ function pair(){
  let [[x,y],[a,b]]=pointers.values()
  return [(x+a)/2,(y+b)/2,Math.max(1,Math.hypot(x-a,y-b))]
 }
-function pannable(y){return !modal37&&g.forge?.intro!=='card'&&!departing32&&(g.sector!==2||!Z().end&&!Z().q.length)&&!bagOpen&&!settings&&!guided&& !gate&&!report&&help<0&&!head()&&!offer&&!g.end&&y>81&&y<({route:393,map:mapBottom42(),track:mapBottom42(),ship:573}[view]||0)}
+function pannable(y){return !modal37&&g.forge?.intro!=='card'&&!departing32&&(g.sector!==2||!Z().end&&!Z().q.length)&&!bagOpen&&!settings&&!guided&& !gate&&!report&&help<0&&!head()&&!offer&&!g.end&&y>81&&y<(view==='ship'?573:['map','route','track'].includes(view)?mapBottom42():0)}
 cv.onwheel=e=>{
  let [x,y]=at(e)
  if(!pannable(y))return
