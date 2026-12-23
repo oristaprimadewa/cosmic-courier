@@ -1,5 +1,32 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.5 · The Bazaar Belt</title>
-<style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.account43{z-index:5;position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.5.1 · The Bazaar Belt</title>
+<style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}html.edit451,html.edit451 body,#form451,#form451 *{touch-action:pan-y}
+#form451{position:fixed;z-index:10;left:0;right:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;background:#050a18c7;color:#fff0d5;font:bold 16px Arial,sans-serif;-webkit-overflow-scrolling:touch}
+#form451 *{box-sizing:border-box}
+#form451 section{max-width:392px;margin:auto;padding:16px 15px 30px}
+#form451 header,#form451 label,#form451 .row{display:flex;align-items:center;gap:10px}
+#form451 header{font-size:23px}
+#form451 small{margin-left:auto;font: bold 13px monospace;color:#acbcd6}
+#form451 img{display:block;object-fit:cover;width:82px;height:82px;border-radius:7px;margin:20px auto 12px;image-rendering:pixelated}
+#form451 h2{text-align:center;color:#ffd28a;font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+#form451 .sub{text-align:center;color:#c2cee4;font-size:14px;line-height:19px;margin:6px 0 17px}
+#form451 article,#form451 aside{border:2px solid #40587c;border-radius:9px;padding:14px;background:#101e39;box-shadow:0 4px #020715}
+#form451 label{font-size:15px;min-height:22px;margin-bottom:5px}
+#form451 label:not(:first-child){margin-top:12px}
+#form451 .row{gap:6px}
+#form451 input{min-width:0;width:100%;height:49px;border-radius:6px;border:1px solid #78b6e7;background:#060d20;color:#fff0d5;padding:10px;font:17px monospace;user-select:text;-webkit-user-select:text;touch-action:auto}
+#form451 input:focus{outline:2px solid #50e4c5;outline-offset:1px}
+#form451 button{cursor:pointer;min-height:46px;min-width:46px;border:2px solid #55749d;border-bottom-width:4px;border-radius:7px;background:#203559;color:#fff0d5;font:bold 16px Arial,sans-serif}
+#form451 header button{font-size:26px}
+#form451 .row button{min-width:62px;color:#96dbff;font-size:14px}
+#form451 button.main{width:100%;background:#ffd186;border-color:#ffe3a3 #bd7938 #bd7938 #ffe3a3;color:#141630;min-height:50px}
+#form451 button.link{width:100%;background:none;border:0;color:#90d6ff;margin-top:10px}
+#form451 button:active{filter:brightness(.82)}
+#form451 button:disabled{opacity:.68}
+#form451 [role=status]{display:grid;place-items:center;text-align:center;color:#ffaca9;font-size:14px;min-height:38px;line-height:18px;padding:3px 0}
+#form451 .shade{position:sticky;top:0;z-index:2;height:100%;margin-bottom:calc(-1 * var(--height));background:#020718e8;overflow:auto;padding:15px;display:flex}
+#form451 aside{width:100%;max-width:340px;margin:auto;text-align:center}
+#form451 aside button{width:100%}
+</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
  cv.style.width=w*scale+'px';cv.style.height=h*scale+'px'
@@ -859,7 +886,7 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='4.5'
+const buildLabel='4.5.1'
 let KEY='cosmic.the.rim';const rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
@@ -8321,10 +8348,13 @@ function accept43(i,row){
  if(KEY===k){gate='title';select43(i)}
 }
 function showConflict43(i,row){
- conflict43={i,row};panel43('conflict')
+ const item={i,row,key:key43(i)}
+ if(editing451()){deferred451??=item;return}
+ conflict43=item;panel43('conflict')
 }
 async function exchange43(closing){
  const s=await session43(),owner=s.user.id
+ if(sheet451){resync451=true;return}
  let rows=closing?[]:await api43('/rest/v1/courier_slots?select=slot,version,payload,updated_at&owner=eq.'+owner,undefined,s,'GET')
  for(let i=1;i<=(user43?3:1);i++){
  if(g.test||locked||conflict43||(!user43&&read43(root43+'.session')?.user.id!==owner)||(user43&&read43(authKey43)?.user.id!==owner))return
@@ -8335,9 +8365,13 @@ async function exchange43(closing){
  if((row.payload?.rev&&row.payload.rev===local?.rev)||(!row.payload&&!local)){
  put43(k+'.sync',{version:row.version,rev:local?.rev});continue
  }
- if(!pending43(k)&&!(KEY===k&&!gate)){accept43(i,row);continue}
+ if(!pending43(k)&&!(KEY===k&&!gate)){
+  if(sheet451){resync451=true;return}
+  accept43(i,row);continue
+ }
  showConflict43(i,row);return
  }
+ if(sheet451){resync451=true;continue}
  if(!pending43(k))continue
  if(local&&(!local.rev||local.test))continue
  const v=await api43('/rest/v1/rpc/courier_write43',{p_slot:i,p_version:m.version,p_payload:local},s,'POST',closing&&JSON.stringify(local).length<50000)
@@ -8348,6 +8382,8 @@ async function exchange43(closing){
  return true
 }
 function backup31(closing=false){
+ if(sheet451){resync451=true;return Promise.resolve(false)}
+ if(deferred451)return Promise.resolve(false)
  if(sync43)return sync43
  if(locked||noSave||g.test||authBusy43||conflict43||!navigator.onLine||(!user43&&!read43(root43+'.session')&&!exists))return Promise.resolve(false)
  sync43=exchange43(closing).catch(()=>false).finally(()=>sync43=null)
@@ -8364,8 +8400,14 @@ async function boot43(){
  }
 }
 function resolve43(remote){
- const {i,row}=conflict43,k=key43(i)
+ const {i,row,key:k}=conflict43
  try{
+ // Logging into a different account must never apply a guest conflict to its slot.
+ if(k!==key43(i)){
+  if(remote){const d=row.payload?migration(clone(row.payload)):null;put43(k,d);put43(k+'.sync',{version:row.version,rev:d?.rev})}
+  else put43(k+'.sync',{version:row.version,deleted:!read43(k)})
+  conflict43=null;panel43('slots');backup31();return
+ }
  if(remote){accept43(i,row);if(KEY===k){settings=false;if(exists)begin(false)}}
  else if(!read43(k)&&!row.payload)accept43(i,row)
  else put43(k+'.sync',{version:row.version,deleted:!read43(k)})
@@ -8377,9 +8419,10 @@ async function submit43(){
  let kind=page43,login=kind==='login',change=kind==='change',u=fields43[0]?.value.toLowerCase(),pw=fields43[1].value
  if(!change&&!/^[a-z0-9_]{3,16}$/.test(u)){msg43='Use 3–16 letters, numbers or _.';return}
  if(pw.length<6){msg43='Use at least 6 characters.';return}
- if(!login&&pw!==fields43[2].value){msg43='Passwords don’t match. Try again.';return}
+ if(!login&&(!fields43[2].value||pw!==fields43[2].value)){msg43='Passwords don’t match. Try again.';return}
  if(!navigator.onLine){msg43='Connect to the internet to continue.';return}
- authBusy43=true;msg43='Please wait…'
+ let registered=false,linkedName=false
+ authBusy43=true;msg43='Please wait…';update451()
  try{
  await sync43
  if(conflict43)return
@@ -8395,8 +8438,10 @@ async function submit43(){
  let s=await session43()
  let linked=await api43('/auth/v1/user',undefined,s,'GET')
  if(linked.is_anonymous||!linked.email)linked=await api43('/auth/v1/user',{email},s,'PUT')
- if(linked.email!==email||linked.is_anonymous){msg43='Registration incomplete. Ask Oris.';return}
+ if(linked.email!==email||linked.is_anonymous){msg43=linked.email?.endsWith('@cosmic.invalid')?'Finish signing up as '+linked.email.split('@')[0]+'.':'Registration incomplete. Ask Oris.';return}
+ linkedName=true
  try{await api43('/auth/v1/user',{password:pw},s,'PUT')}catch(e){if(e.code!=='same_password')throw e}
+ registered=true
  }
  let s=await api43('/auth/v1/token?grant_type=password',{email,password:pw})
  if(!s?.access_token)throw Error()
@@ -8407,13 +8452,19 @@ async function submit43(){
  put43(k,guest);put43(k+'.sync',meta43(guest43))
  }
  put43(authKey43,s)
+ if(convert&&deferred451?.key===guest43)deferred451.key=root43+'.user.'+s.user.id+'.1'
  if(convert){put43(root43+'.session',null);put43(guest43,null);put43(guest43+'.sync',null)}
- user43=s;gate='title';settings=false;select43(1);panel43('slots')
+ user43=s;gate='title';settings=false;select43(1)
+ if(!login){
+  resumeGuest451=!!(convert&&guest)
+  resync451=false;panel43('created');authBusy43=false;backup31();return
+ }
+ panel43('slots');flush451()
  authBusy43=false;waiting43=true
  await backup31();waiting43=false
- if(!login&&convert&&guest&&!conflict43&&exists)play43(1)
+
  }catch(e){
- msg43=['email_exists','user_already_exists','identity_already_exists'].includes(e.code)?'Username taken. Try another.':e.code==='same_password'?'Choose a different password.':e.code==='weak_password'?'Choose a stronger password.':e.code==='invalid_credentials'?'Wrong username or password.':'Please try again when connected.'
+ msg43=registered?'Account created for '+u+'. Retry to sign in.':linkedName&&!e.code?'Could not confirm signup. Retry with the same username.':['email_exists','user_already_exists','identity_already_exists'].includes(e.code)?'Username taken. Try another.':e.code==='same_password'?'Choose a different password.':e.code==='weak_password'?'Choose a stronger password.':e.code==='invalid_credentials'?'Wrong username or password.':'Please try again when connected.'
  }finally{authBusy43=false}
 }
 async function logout43(){
@@ -8428,23 +8479,30 @@ async function logout43(){
  put43(authKey43,null);user43=null;gate='title';settings=false;select43(1);panel43('')
 }
 let page43='',fields43=[],msg43='',chosen43=1
+let deferred451=null,resync451=false,resumeGuest451=false
 function panel43(p){
- fields43.forEach(f=>{f.value='';f.remove()});fields43=[];msg43='';page43=p
- if(p==='new'){let f=document.createElement('input');f.maxLength=12;f.className='account43';f.placeholder='Troy';f.setAttribute('aria-label','Captain name');document.body.append(f);fields43=[f];place43();return}
- if(!['login','register','change'].includes(p))return
- for(let i=0;i<3;i++){
- if(i===0&&p==='change'||i===2&&p==='login')continue
- let f=document.createElement('input')
- f.type=i?'password':'text';f.autocomplete='off';f.autocapitalize='none';f.spellcheck=false
- f.setAttribute('aria-label',i===0?'Username':i===1?'Password':'Repeat password')
- f.className='account43';f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(fields43[i+1])fields43[i+1].focus();else submit43()}}
- document.body.append(f);fields43[i]=f
- }
- place43()
+ const wasForm=editing451()
+ if(sheet451)close451()
+ msg43='';page43=p
+ if(['new','register','login','change'].includes(p)){open451(p);return}
+ if(wasForm)resize()
+ if(wasForm&&p!=='created')queueMicrotask(flush451)
 }
-function place43(){
- const r=cv.getBoundingClientRect(),z=r.width/360
- fields43.forEach((f,i)=>Object.assign(f.style,{left:r.left+29*z+'px',top:r.top+(309+86*(i-(page43==='change'?1:0)))*z+'px',width:302*z+'px',height:46*z+'px'}))
+function flush451(){
+ if(editing451()||conflict43)return
+ if(deferred451){
+  conflict43=deferred451;deferred451=null;panel43('conflict');return
+ }
+ if(resync451){
+  resync451=false
+  Promise.resolve(sync43).then(()=>backup31())
+ }
+}
+function finishAccount451(){
+ if(page43!=='created'||authBusy43)return
+ panel43('slots');flush451()
+ if(!conflict43&&resumeGuest451&&exists)play43(1)
+ resumeGuest451=false
 }
 function time43(d){let m=Math.floor((d.play||0)/60);return Math.floor(m/60)+'h '+m%60+'m'}
 const goal43=d=>'G'+d.goal+' · '+(d.sector===2?'Bazaar Belt':'The Rim')
@@ -8485,21 +8543,6 @@ function cover43(){
  box(132,757,96,20,ink,4);mid('DEMO '+buildLabel,768,11)
  box(320,3,37,35,ink,5);text('⚙',338,20,23,cream,'center');hit('settings',316,0,44,43,()=>settings=true)
 }
-function form43(){
- let login=page43==='login',change=page43==='change'
- head43(login?'Log in':change?'Change password':'Sign up',()=>panel43(change?'account':''))
- hero43(login?'Troy':change?'Vela':'Ozzi',login?'Welcome back!':change?name43():'Create account',login?'Log in to choose a save slot.':change?'Choose a new password.':exists?'Your guest save will move to Slot 1.':'Keep your saves across devices.')
- let short=login||change
- plate35(14,267,332,short?289:381)
- fields43.forEach((f,i)=>{
- let y=293+86*(i-(change?1:0));text(f.getAttribute('aria-label'),30,y,15)
- if(!login&&i<2)text(i?'6+ characters':'3–16 · a–z, 0–9, _',329,y,12,grey,'right')
- })
- mid(msg43,short?468:554,14,red,294)
- btn43(login?'Log in':change?'Save password':'Sign up',29,short?489:581,302,submit43,true,'submit43')
- if(login)mid('Forgot password? Ask Oris.',588,14,grey)
- if(!change)link43(login?'Create account':'Already registered? Log in',20,login?637:688,320,()=>panel43(login?'register':'login'))
-}
 function slots43(){
  head43('Save slots',()=>panel43(''))
  const saves=[1,2,3].map(i=>read43(key43(i)))
@@ -8533,16 +8576,18 @@ function slots43(){
 }
 function account43(){
  if(page43==='slots'||page43==='delete')return slots43()
- if(page43==='new'){
- head43('New game',()=>panel43('slots'));hero43('Troy','Slot '+chosen43,'Choose a name for this save.')
- text('Captain name',29,292,16)
- btn43('Start game',29,390,302,()=>{let name=fields43[0].value.trim()||'Troy';play43(chosen43);if(!locked){g.captain43=name;save()}},true)
- return
+ if(sheet451)return update451()
+ if(page43==='created'){
+  hero43('Ozzi','Account created!','You are signed in as')
+  mid(name43(),282,23,mint)
+  mid(resumeGuest451?'Guest save moved to Slot 1.':'Choose a slot to start playing.',333,16,cream)
+  btn43('Continue',29,390,302,finishAccount451,true,'created451')
+  return
  }
  if(page43==='conflict'){
  let {i,row}=conflict43
- mid('Save conflict',75,25);mid('Slot '+i,128,22,warm);mid('Which save should we keep?',170,17);mid('The other save will be replaced.',197,15,grey)
- ;[read43(key43(i)),row.payload].forEach((d,j)=>{
+ mid('Save conflict',75,25);mid(conflict43.key===guest43?'Guest save':'Slot '+i,128,22,warm);mid('Which save should we keep?',170,17);mid('The other save will be replaced.',197,15,grey)
+ ;[read43(conflict43.key),row.payload].forEach((d,j)=>{
  let y=244+j*222;plate35(14,y,332,199,j?sky:mint);text(j?'Cloud':'This phone',31,y+31,20,j?sky:mint)
  if(d){text(goal43(d),31,y+68,17);text(time43(d)+' played',31,y+94,15);text(stamp43(d),31,y+119,14,grey)}
  else text('Deleted',31,y+80,18,red)
@@ -8550,13 +8595,173 @@ function account43(){
  })
  mid(msg43,719,14,red);return
  }
- if(page43!=='account')return form43()
+ if(page43!=='account')return
  head43('Settings',()=>panel43(''));hero43('Vela',name43(),'Account')
  plate35(14,274,332,302);tag('ACTIVE SAVE',30,301)
  text(exists?'Slot '+slot43+'  ·  '+captain43(g):'No active save',30,333,20,cream,'left',298)
  text(exists?(pending43(KEY)?'Saved on this phone':'Synced · '+stamp43(g)):'Choose a slot to start.',30,361,14,grey)
  btn43('Save slots',30,394,300,()=>panel43('slots'),true);btn43('Change password',30,452,300,()=>panel43('change'));link43('Log out',30,539,300,logout43,red)
  mid(msg43,616,15,mint)
+}
+
+// A single scroll surface in CSS pixels. Keyboard changes only the visible window.
+let sheet451=null,confirm451=null,base451=null
+const editing451=()=>!!sheet451||page43==='created'
+function place43(){
+ const el=sheet451
+ if(!el)return
+ const vv=window.visualViewport,kb=navigator.virtualKeyboard?.boundingRect
+ const bottom=kb?.height?kb.top-(vv?.offsetTop||0):innerHeight
+ const h=Math.max(1,Math.min(innerHeight,vv?.height||innerHeight,bottom))
+ el.style.top=(vv?.offsetTop||0)+'px'
+ el.style.height=h+'px';el.style.setProperty('--height',h+'px')
+ if(!base451||base451.width!==innerWidth)base451={width:innerWidth,height:innerHeight}
+ const s=el.querySelector('section')
+ s.style.minHeight=base451.height+'px'
+ const f=document.activeElement
+ if(!fields43.includes(f)||confirm451)return
+ const box=f.getBoundingClientRect(),top=el.getBoundingClientRect().top
+ // Keep the next step in view when there is enough room for both controls.
+ const next=fields43[fields43.indexOf(f)+1]||s.querySelector('.main')
+ const end=next.getBoundingClientRect().bottom
+ const bottomEdge=end-box.top+46<=h?end:box.bottom
+ if(bottomEdge>top+h-12)el.scrollTop+=bottomEdge-top-h+12
+ else if(box.top<top+12)el.scrollTop+=box.top-top-12
+}
+function close451(){
+ fields43.forEach(f=>{f.value=''})
+ fields43=[];confirm451=null;sheet451?.remove();sheet451=null;base451=null
+ document.documentElement.classList.remove('edit451')
+}
+function node451(parent,tag,text='',cls=''){
+ const el=document.createElement(tag)
+ el.textContent=text;el.className=cls;parent.append(el);return el
+}
+function action451(parent,label,fn,cls='',id=label){
+ const b=node451(parent,'button',label,cls)
+ b.type='button';b.dataset.action=id
+ b.onclick=()=>{if(!authBusy43&&!waiting43&&b.isConnected)fn()}
+ return b
+}
+function stay451(){
+ confirm451?.remove();confirm451=null
+ sheet451.querySelector('section').inert=false
+}
+function leave451(next){
+ if(authBusy43||confirm451)return
+ const switching=['login','register'].includes(next)
+ const leave=()=>{
+  const username=switching?fields43[0].value:''
+  panel43(next)
+  if(switching)fields43[0].value=username
+ }
+ if(!fields43.some(f=>f.value))return leave()
+ document.activeElement?.blur()
+ sheet451.querySelector('section').inert=true
+ const shade=confirm451=document.createElement('div')
+ shade.className='shade';sheet451.prepend(shade)
+ const dialog=node451(shade,'aside')
+ dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-modal','true')
+ const title=switching?(next==='login'?'Go to Log in?':'Go to Sign up?'):'Leave this form?'
+ dialog.setAttribute('aria-label',title)
+ node451(dialog,'h2',title)
+ node451(dialog,'div',switching?'Your username stays. Passwords will be cleared.':'Your entries will be cleared.','sub')
+ action451(dialog,'Keep editing',stay451,'main').focus({preventScroll:true})
+ action451(dialog,switching?'Switch and clear passwords':'Discard and leave',leave,'link','discard')
+}
+function backForm451(){
+ if(confirm451)return stay451()
+ if(fields43.includes(document.activeElement)){document.activeElement.blur();return}
+ leave451(page43==='new'?'slots':page43==='change'?'account':'')
+}
+function update451(){
+ const el=sheet451
+ if(!el)return
+ const status=el.querySelector('[role=status]')
+ if(status.textContent!==msg43){
+  status.textContent=msg43
+  if(msg43&&!confirm451)status.scrollIntoView({block:'nearest'})
+ }
+ if(el.busy!==authBusy43){
+  el.busy=authBusy43
+  fields43.forEach(f=>f.readOnly=authBusy43)
+  el.querySelectorAll('button').forEach(b=>b.disabled=authBusy43)
+ }
+}
+function open451(p){
+ const login=p==='login',change=p==='change',fresh=p==='new'
+ const title=login?'Log in':change?'Change password':fresh?'New game':'Sign up'
+ document.documentElement.classList.add('edit451')
+ const el=sheet451=node451(document.body,'div')
+ el.id='form451'
+ // A canvas pointerup can mount the form under the same finger before click.
+ let pressed=null
+ el.onpointerdown=e=>{pressed=e.target}
+ // Some mobile webviews consume a swipe on a label without scrolling its parent.
+ // Only finish the gesture ourselves when native scrolling never started.
+ let swipe
+ el.addEventListener('touchstart',e=>{
+  swipe=e.touches.length===1?{y:e.touches[0].clientY,top:el.scrollTop}:null
+ },{passive:true})
+ el.addEventListener('touchend',e=>{
+  if(!swipe||confirm451)return
+  const delta=swipe.y-e.changedTouches[0].clientY
+  if(Math.abs(delta)>24&&el.scrollTop===swipe.top){pressed=null;el.scrollTop+=delta}
+  swipe=null
+ },{passive:true})
+ el.onpointercancel=()=>{pressed=null}
+ el.addEventListener('click',e=>{
+  if(e.detail&&pressed!==e.target){e.preventDefault();e.stopImmediatePropagation()}
+  pressed=null
+ },true)
+ const s=node451(el,'section'),header=node451(s,'header')
+ action451(header,'‹',()=>leave451(change?'account':fresh?'slots':''),'','back43').setAttribute('aria-label','Back')
+ node451(header,'span',title);node451(header,'small',buildLabel)
+ const portrait=node451(s,'img');portrait.alt='';portrait.src=art[login||fresh?'Troy':change?'Vela':'Ozzi'].src
+ node451(s,'h2',login?'Welcome back!':change?name43():fresh?'Slot '+chosen43:'Create account')
+ node451(s,'div',login?'Log in to choose a save slot.':change?'Choose a new password.':fresh?'Choose a name for this save.':exists?'Your guest save will move to Slot 1.':'Keep your saves across devices.','sub')
+ const card=node451(s,'article')
+ function submit(){
+  if(authBusy43||confirm451)return
+  document.activeElement?.blur()
+  if(!fresh)return submit43()
+  const name=fields43[0].value.trim()||'Troy'
+  play43(chosen43)
+  if(!locked){g.captain43=name;save()}
+ }
+ for(let i=change?1:0;i<=(fresh?0:login?1:2);i++){
+  const name=fresh?'Captain name':['Username','Password','Repeat password'][i]
+  const label=node451(card,'label',name)
+  if(!login&&!fresh&&i<2)node451(label,'small',i?'6+ characters':'3–16 · a–z, 0–9, _')
+  const row=node451(card,'div','','row'),f=fields43[i]=node451(row,'input')
+  label.htmlFor=f.id='field451-'+i;f.setAttribute('aria-label',name)
+  f.type=i?'password':'text';f.autocomplete='off';f.autocapitalize='none';f.spellcheck=false
+  f.setAttribute('autocorrect','off')
+  if(fresh){f.maxLength=12;f.placeholder='Troy'}
+  if(i){
+   const b=action451(row,'Show',()=>{
+    const show=f.type==='password'
+    f.type=show?'text':'password';b.textContent=show?'Hide':'Show'
+    b.setAttribute('aria-pressed',String(show))
+   },'','show'+i)
+   b.setAttribute('aria-label','Toggle visibility '+i)
+   b.onmousedown=e=>e.preventDefault()
+  }
+  f.enterKeyHint=i===(fresh?0:login?1:2)?'done':'next'
+  f.oninput=()=>{if(!authBusy43)msg43=''}
+  f.onfocus=()=>requestAnimationFrame(place43)
+  f.onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing||e.repeat)return
+   e.preventDefault()
+   if(fields43[i+1])fields43[i+1].focus()
+   else submit()
+  }
+ }
+ node451(card,'div').setAttribute('role','status')
+ action451(card,fresh?'Start game':change?'Save password':title,submit,'main',fresh?'Start game':'submit43')
+ if(login)node451(s,'div','Forgot password? Ask Oris.','sub')
+ if(!change&&!fresh)action451(s,login?'Create account':'Already registered? Log in',()=>leave451(login?'register':'login'),'link')
+ place43();update451()
 }
 
 let light34=-1,litAt34=0
@@ -11515,6 +11720,8 @@ function back44(){
   let h=hits.find(h=>h.id===id)
   if(h){h.fn();return true}
  }return false}
+ if(sheet451){backForm451();return}
+ if(page43==='created'){finishAccount451();return}
  if(page43){close('back43','Cancel');return}
  if(settings){close('closeSettings','back');return}
  if(!gate){
@@ -11767,6 +11974,7 @@ cv.onpointerup=e=>{
  if(!gate){if(!settings&&!departing32&&g.sector!==2)trigger();save()}render()
 }
 function resize(){
+ if(sheet451){place43();return}
  let scale=Math.min(innerWidth/360,innerHeight/780),dpr=Math.min(3,devicePixelRatio||1)
  cv.style.width=360*scale+'px';cv.style.height=780*scale+'px'
  cv.width=round(360*scale*dpr);cv.height=round(780*scale*dpr)
@@ -11780,6 +11988,9 @@ function boot(){
  requestAnimationFrame(frame)}
  requestAnimationFrame(frame)
  window.addEventListener('resize',resize)
+ window.visualViewport?.addEventListener('resize',place43)
+ window.visualViewport?.addEventListener('scroll',place43)
+ navigator.virtualKeyboard?.addEventListener('geometrychange',place43)
  setInterval(()=>backup31(),20000);window.addEventListener('online',()=>backup31())
  window.addEventListener('pointerdown',()=>{if(!started31&&!gate){started31=true;unlockMusic()}},{passive:true})
  window.addEventListener('pagehide',()=>{if(!document.hidden){save();backup31(true)}})
