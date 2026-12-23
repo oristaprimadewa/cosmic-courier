@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.4 · The Bazaar Belt</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Cosmic Courier 4.5 · The Bazaar Belt</title>
 <style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#050a18;color:#ffd596;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;font:bold 16px monospace}canvas{display:block}p{position:fixed}.account43{z-index:5;position:fixed;box-sizing:border-box;resize:none;overflow:auto;touch-action:auto;user-select:text;-webkit-user-select:text;background:#070e20;color:#fff0d5;border:1px solid #7fceff;border-radius:6px;padding:10px;font:16px monospace;overflow-wrap:anywhere}</style>
 <canvas aria-label="Cosmic Courier"></canvas><p role=status></p><script>function loading(cv,f=0){
  let w=360,h=780,scale=Math.min(window.innerWidth/w,window.innerHeight/h)
@@ -859,7 +859,7 @@ function roadCards(l,p,boxes,seen){
 }
 const eventCount=()=>Object.keys(cards).length-2
 
-const buildLabel='4.4'
+const buildLabel='4.5'
 let KEY='cosmic.the.rim';const rnd=Math.random,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),round=Math.round,roll=p=>rnd()*100<p,pick=a=>a[Math.floor(rnd()*a.length)],clone=a=>JSON.parse(JSON.stringify(a));
 const points=[[0,0],[-94,-101],[94,88],[-109,80],[66,-79],[123,-193],[-33,176],[-114,-207],[124,191]];
 const pilotNames=['Hired','Ozzi','Vela'],rooms=['Reactor','Hangar','Critter Ranch','Workshop','Ozzi’s room','Vela’s room'];
@@ -1075,7 +1075,7 @@ function migration(data){
  if(data.sector===2){
   if(![30,31,32,33,34,35,36,37,38,39].includes(data.version)||typeof validateBelt!=='function'||!validateBelt(data))fail()
   for(let r of [6,7])if(data.lv[r]&&!data.grid.includes(r)&&data.grid.includes(null))data.grid[data.grid.indexOf(null)]=r
-  restoreForge38(data);data.version=39;return data
+  restoreForge38(data);initChat45(data);data.version=39;return data
  }
  if(data.sector!=null&&data.sector!==1)fail()
  for(let k of ['ships','queue','staff','seen','grid','lv','stock','inspired'])if(!Array.isArray(data[k]))fail()
@@ -2316,7 +2316,7 @@ function bonusBoard(list){
  let x=list[0];if(!x.bonus){x.v=round(x.v*1.3);x.bonus=true}
 }
 function queueMsg(p,num){
- if(g.crew<p)return
+ if(g.sector===2||g.crew<p)return
  let m=member(p),id=(p===1?'O':'V')+num
  if(!m.sent.includes(id)&&!m.pending.includes(id)){
   m.pending.push(id)
@@ -2422,7 +2422,7 @@ function sendPending31(p,m,off){
   if(!id||id==="O16"&&g.crew<2)return
   m.pending.splice(m.pending.indexOf(id),1)
   if(!reaction34(id)){m.lastActive=g.active;m.last=g.elapsed}
-  m.sent.push(id);m.log.push({unseen:true,id,at:Date.now(),lines:messages[id][0]});m.unread=true
+  g.lastChat45=g.active;m.sent.push(id);m.log.push({unseen:true,id,at:Date.now(),lines:messages[id][0]});m.unread=true
   if(off)g.offMsgs++
   g.messages=(g.messages||0)+1
   if(!off&&typeof sound==='function'){sound('ping');g.ping=Date.now()}
@@ -3097,7 +3097,7 @@ function social31(){
  group31()
 }
 function group31(){
- if(g.crew<2)return
+ if(g.sector===2||g.crew<2)return
  let a=g.group??=[]
  let interval=g.sector===2?480:360
  let flags=[false,false,g.lantern,g.marks.ommu&&!g.queue.some(q=>q.scene==="ommu"),g.oldKey,g.core]
@@ -3377,7 +3377,7 @@ function groupView(){
  let laid=lines.slice(0,a.shown).map(l=>{
   let [who,...words]=l.split(' '),mine=who==='Troy',rows=['']
   for(let w of words){let t=(rows.at(-1)+' '+w).trim();if(ctx.measureText(t).width>222)rows.push(w);else rows[rows.length-1]=t}
-  return {who,mine,rows,h:26+17*rows.length,w:24+Math.max(104,...rows.map(r=>ctx.measureText(r).width))}
+  return {who,mine,rows,h:(n>=7?23:26)+17*rows.length,w:24+Math.max(104,...rows.map(r=>ctx.measureText(r).width))}
  })
  let y=Math.min(208,bottom-laid.reduce((v,b)=>v+b.h+6,0))
  for(let {who,mine,rows,h,w} of laid){
@@ -3399,7 +3399,7 @@ function groupView(){
  if(!next&&!sent)opts.forEach(([line,reply,side],i)=>button(line,17,497+i*55,326,49,()=>{
   if(g.gcReply?.[n])return
   ;(g.gcReply??={})[n]=i+1
-  for(let p of side?[side]:[1,2])improve(p,0,1)
+  if(n<=6)for(let p of side?[side]:[1,2])improve(p,0,1)
   a.shown++;a.due=now+930
  },mint,'gc'+i))
  button('‹ Older',18,628,112,48,groupPage?()=>groupPage--:null)
@@ -4614,7 +4614,7 @@ function roomView(){
   if(bond(r-3)>=2)items.push('Bond 2')
   wrap(items.join('   ·   ')||'No gifts yet.',19,411,322,14,cream,18)
  }else wrap(['Power for every room.','Level 2 opens the Dart bay.','Find a buyer under Special at Marigold. Fit a Pet Pen first.','Makes Parts and repairs docked ships. Level 2 is needed to jump.'][r],19,406,322,14,17)
- roomNeighbors(r,442)
+ roomNeighbors(r,r===3?461:442)
  let ok=!r||power()+1+(!g.crew?1:0)<=capacity()
  button(v===3?'Max level':!ok?'Upgrade Reactor first':'Upgrade  ·  '+cost+' Cr',12,537,336,43,v<3&&ok?()=>spend(cost,0,()=>{
   g.lv[r]++;if(r===3)queueMsg(1,5);rebuild={r,t:now};backShip()
@@ -4743,7 +4743,7 @@ function dashboard(){
    let idle=fleet().filter(s=>!s.park&&!s.parked35&&(belt?idle30(s)&&s.dur>=30:free(s))).length
    if(idle){box(x+5,718,18,18,ink,4,mint);text(idle,x+14,727,13,mint,'center')}
   }
-  if(alert[i])dotBadge(x+70,725)
+  if(alert[i]&&(!g.quiet45||i===3))dotBadge(x+70,725)
   hit(k,x,711,84,64,()=>{
    help=-1;speech=null;move=-1;bagOpen=false
    if(k==='crew')app='Chats'
@@ -5509,10 +5509,10 @@ function preferences(){
  if(!gate)button('Title screen',27,584,150,44,()=>{save();settings=false;gate='title';home();offer=null;help=-1;report=null})
  button('‹',10,36,43,42,()=>{settings=false;notice=''},panel,'closeSettings')
 }
-function applyImport(data){
+function applyImport(data,restoreDev=false){
  if(!persist(data,true)){incoming=null;notice='Storage unavailable';return}
  g=data;incoming=null;settings=false;offer=null;help=-1;fx=[];speech=null;walkers={};move=-1;deckZoom=1;deckX=deckY=0
- app='Chats';who=1;showing=null;sceneKey='';syncAudio();begin(false);note(g.test?'Dev checkpoint':'Save restored')
+ app='Chats';who=1;showing=null;sceneKey='';syncAudio();begin(false,restoreDev);if(!g.quiet45)note(g.test?'Dev checkpoint':'Save restored')
 }
 
 let beds,scoreBus,fxBus,nextRadio=0,nextRoom=0,nextTick=0,inside=false
@@ -6919,7 +6919,7 @@ function enterBelt(){
  for(let s of fleet()){g.money+=s.cash;s.cash=0;s.gun=s.up.some(n=>n>1)?1:0;delete s.stops44;s.pos=0;s.trip=s.draft=null;s.repair=0}
  g.sector=2;g.end=false;g.queue=[];g.lv.push(0,0);g.stock[6]=0
  g.belt={q:[],rep:0,board:{},last:{},seen:[],answers:{},time:0,credit:6000,goals:[],teeth:0,nextCrew:1e9,paid:0,completed:0,lastNeighbor:0}
- g.goal=1;g.now=Date.now();zScene('arrival')
+ g.goal=1;g.now=Date.now();initChat45(g,true);zScene('arrival')
  if(typeof beltReset==='function')beltReset()
 }
 function zScene(scene){Z().q.push({scene,n:0})}
@@ -6952,9 +6952,10 @@ function zNext(){
 function zMail(p,lines,id){let m=member(p);m.log.push({unseen:true,at:Date.now(),lines,id});m.unread=true;g.messages=(g.messages||0)+1}
 function zMsg(i){
  if(g.crew<3)return
- let m=member(3),id='B'+i;if(m.sent.includes(id))return
- if(g.active-(m.lastActive??-300)<300){if(!m.pending.includes(id))m.pending.push(id);return}
- m.lastActive=g.active;m.pending=m.pending.filter(x=>x!==id);m.sent.push(id);zMail(3,messages[id][0],id)
+ const id='B'+i
+ if(i===10){schedule45(id);return}
+ const idle=[4,5,7].includes(i)
+ schedule45(id,idle?0:30,idle?Number.MAX_SAFE_INTEGER:300,'',{idle})
 }
 function brixReply(id,i){
  let n=+id.slice(1)
@@ -7079,6 +7080,10 @@ function zDock(s,l){
  if(s.pos===1&&bond(2)<3)g.money=Math.max(0,g.money-5)
  if(k!=='bounty')s.dur=clamp(s.dur-Math.max(0,[0,4,9][l.risk]-s.up[2]+1)+(s.pilot===1?2:0),0,spec(s)[2])
  if(s.pilot&&++member(s.pilot).legs%4===0)improve(s.pilot,-1)
+ if(!l.b){
+  if(l.a===3)schedule45('O31')
+  if(s.dur<30)schedule45('O32',30,120)
+ }
  if(r.manifest)return unload40(s,l)
  if(r.k===r.main){
  if(k==='family'){
@@ -7115,15 +7120,16 @@ function settleBelt(s,l,r){
  if(pay||r.deal){
  z.completed++;g.contracts=(g.contracts||0)+1;g.done++;zRep(k==='bounty'?2:1)
  if(j.a===1&&!k)zGoal(1)
- if(k==='mira'){if(z.finishMira)z.end=true;g.oldKey=true;z.post=true;zMail(2,['Mira  ·  Old Key','Delivery to The Knot  ✓'])}
+ if(k==='mira'){if(z.finishMira)z.end=true;g.oldKey=true;z.post=true;schedule45('key',30,180,'',{p:2,lines:['Mira  ·  Old Key','Delivery to The Knot  ✓']})}
+ if(k==='sale'||(r.insured?r.packed:r.extra)>0)schedule45('V24')
  if(k==='sale')zGoal(3)
  if(k==='ore'){z.ore=true}
  if(k==='glasses')z.glasses=true
  if(k==='package')z.package=true
- if(k==='bounty'){z.shield=z.time+600;zGoal(7);zMsg(8)}
- if(k==='escort')zGoal(8)
+ if(k==='bounty'){schedule45('V29');z.shield=z.time+600;zGoal(7);zMsg(8)}
+ if(k==='escort'){schedule45('GC11');zGoal(8)}
  if(j.name==='Ore')zMsg(2)
- if(s.pilot===3&&['Rock candy',"Rich kid's toys"].includes(j.name))zMail(3,[j.name==='Rock candy'?'...Good rocks.':'...Good person.'])
+ if(s.pilot===3&&['Rock candy',"Rich kid's toys"].includes(j.name))schedule45('liked'+j.name,30,180,'',{p:3,lines:[j.name==='Rock candy'?'...Good rocks.':'...Good person.']})
  if(s.pilot&&(s.pilot===3?(j.tag.includes('Heavy')||[j.a,j.b].includes(2)):favorite(s.pilot,j)||s.pilot===1&&!l.risk)){
  let m=member(s.pilot);m.liked=(m.liked||0)+1;improve(s.pilot,1,+(m.liked%(s.pilot===3?4:2)===0||j.name==='Rock candy'))}
  }
@@ -7407,7 +7413,7 @@ function beltChoose(side){
  }else if(ok){if(yes&&label==='Fight')loot(65,1);line=label==='Fight'?'Pirates defeated':'Escaped'}else{damage(25);lose(2);line='Caught'}
  break}
  }
- if(n===1)zMail(1,beltCrew.ozzi)
+ if(n===1)schedule45('guns',30,180,'',{p:1,lines:beltCrew.ozzi})
  if(s&&hp>s.dur){
  if(p!==3&&[1,8,11,26].includes(n))zMsg(3)
  if(j.tag.includes('Bubbly')&&!r.insured&&roll(20))lose(1)
@@ -7420,7 +7426,15 @@ function beltChoose(side){
 function zTimed(q){return q?.card&&!q.result&&g.timer!==2&&![1,9,16,19,20,21,22,23].includes(q.card)}
 function beltTick(dt,off=false){
  let z=Z(),q=z.q[0]
- if(z.end||dt<=0)return
+ if(dt<=0)return
+ if(z.end){
+  // The story clock has stopped. Allow the final Brix DM without advancing production.
+  const c=z.chat45,q=c?.queue.B10
+  if(!off&&q&&g.active+(c.afterEnd=(c.afterEnd||0)+dt)>=Math.max(q.due,c.last+60)){
+   sendChat45('B10',3);finishChat45('B10',true)
+  }
+  return
+ }
  dt=Math.min(7200,dt);for(let left=dt;left>0;left-=1)factory36(Math.min(1,left),off)
  if(q&&!off){
  if(zTimed(q)){
@@ -7433,7 +7447,7 @@ function beltTick(dt,off=false){
  }
  return
  }
- g.elapsed+=dt;if(!off){g.active+=dt;z.time+=dt;group31()}
+ g.elapsed+=dt;if(!off){observe45();g.active+=dt;z.time+=dt}
  for(let i of [2,3,6])if(lv(i)&&(zPower()<=capacity()||i===3&&g.parts<3)){
  let speed=i===6?(adjacent(6,3)?1.15:1)/76:i===3?workshopRate44(lv(i)):lv(i)/95
  g.stock[i]=Math.min(i===6?2+lv(i)*2:storageLimit(i),g.stock[i]+dt*speed)
@@ -7441,12 +7455,12 @@ function beltTick(dt,off=false){
  for(let p=1;p<=g.crew;p++){
  let m=member(p)
  if(m.hurt&&m.hurt<=g.active)heal(p)
- if(!off&&p<3&&!m.hurt&&m.pending.length&&(g.active-(m.lastActive??-300)>=300||m.pending.some(id=>reaction34(id)&&(m.due34?.[id]??0)<=g.active)))sendPending31(p,m,false)
+
  if(!busy(p)){m.rest+=dt;if(m.rest>=300){m.rest%=300;improve(p,1)}}else m.rest=0
  }
  if(g.crew===3&&!off){
  let m=member(3),age=g.active-m.joinedAt,h=new Date().getHours()
- if(m.pending.length)zMsg(+m.pending[0].slice(1))
+
  if(age>=300)zMsg(4)
  if(age>=120&&(h>=21||h<5))zMsg(5)
  if(g.elapsed-(m.read||m.since)>=600)zMsg(7)
@@ -7459,6 +7473,7 @@ function beltTick(dt,off=false){
  }
  }
  }
+ if(!off)deliver45()
  for(let s of fleet()){
  if(s.repair){s.repair=Math.max(0,s.repair-dt);if(!s.repair)s.dur=spec(s)[2]}
  let r=s.run;if(!r||off&&['bounty','escort','family'].includes(r.job.kind)||z.q.some(x=>x.i===fleet().indexOf(s)))continue
@@ -8012,7 +8027,7 @@ function checkpoint(stage){
  let old=g
  try{
  if(locked)throw Error()
- if(!localStorage.getItem(backupKey()))localStorage.setItem(backupKey(),JSON.stringify(old))
+ if(!old.test||!localStorage.getItem(backupKey()))localStorage.setItem(backupKey(),JSON.stringify(old))
  g=fresh();Object.assign(g,{goal:13,guide:0,crew:2,queue:[],money:3600,parts:80,record:45,rep:45,flights:30,done:25,oldKey:true,jacket:true,seen:[14,15,16,19,20,21,22,23,24,25,26],survey:true,clients:3,ice:2,jar:true,marks:{oz:1,ve:1,ommu:1,festival:1,clue:1,mira:1},test:true})
  expand();build(4);build(5);build(2);g.lv=[3,2,1,1,1,1];g.ships.push(ship(1));member(1).points=16;member(2).points=12
  fleet()[0].up[1]=2;fleet()[0].mods=['Cold Box','Pet Pen']
@@ -8025,19 +8040,24 @@ function checkpoint(stage){
    g.offers36={0:{orders:[1]}};g.tipped.push(111,112)
   }
  }
+ if(Number.isInteger(stage)){
+  g.lv[3]=2;unlock36();unlockRoom38()
+  Object.assign(g.forge,{intro:'seen',done:true,clean:true,plans:[true,true,true],droneTip:true})
+ }
  if(stage>1){g.lv[3]=2;g.end=true;g.paid=g.core=true;g.beams=3;enterBelt()}
  if(stage===2)Z().q=[]
- if(stage===4){g.goal=7;g.sector=1;unlock36();g.sector=2;install38(g);Object.assign(g.forge,{intro:'seen',clean:true,done:true,level:2,plans:[true,true,true],drones:[{k:0},{k:1}]});g.goal=1;Z().q=[]}
+ if(stage===4){Object.assign(g.forge,{intro:'seen',clean:true,done:true,level:2,plans:[true,true,true],drones:[{k:0},{k:1}]});g.goal=1;Z().q=[]}
  if(stage===3){
  expand();build(6);build(7);g.crew=3;member(3).points=12;g.staff[3]=1;g.lv[1]=4
  Object.assign(Z(),{q:[],credit:0,family:true,nextCrew:300,rep:30});g.goal=9;g.money=30000
  for(let name of ['Mule','Hornet'])zBuy(name)
  byName('Hornet').gun=3;byName('Mule').pilot=3;g.money=3500
  }
+ if(Number.isInteger(stage))history45(stage)
  let d=migration(clone(g));g=old;dev='';applyImport(d);if(g===d&&stage==='machines')openForge36()
  }catch(e){g=old;notice='Skip unavailable';dev='';console.warn(e)}
 }
-function rich39(){if(!g||!g.test)return;g.money=Math.max(g.money||0,25000);g.parts=Math.max(g.parts||0,80);g.rep=Math.max(g.rep||0,99);g.stock[2]=Math.max(g.stock[2]||0,20);g.stock[3]=Math.max(g.stock[3]||0,20);g.stock[6]=Math.max(g.stock[6]||0,30);if(g.forge&&g.forge.done)for(let k of [0,1,2])g.forge.stock[k]=Math.max(g.forge.stock[k]||0,20);try{if(g.sector===2){let z=Z();z.rep=Math.max(z.rep||0,50)}}catch(e){}}
+function rich39(materials=true){if(!g||!g.test)return;g.money=Math.max(g.money||0,25000);g.parts=Math.max(g.parts||0,80);g.rep=Math.max(g.rep||0,99);g.stock[2]=Math.max(g.stock[2]||0,20);g.stock[3]=Math.max(g.stock[3]||0,20);g.stock[6]=Math.max(g.stock[6]||0,30);if(materials&&g.forge&&g.forge.done)for(let k of [0,1,2])g.forge.stock[k]=Math.max(g.forge.stock[k]||0,20);try{if(g.sector===2){let z=Z();z.rep=Math.max(z.rep||0,50)}}catch(e){}}
 function developer(){
  mid('Developer',140,23,warm)
  if(dev==='pin'){
@@ -8058,13 +8078,72 @@ function developer(){
  ;['Jump Ready · G13','The Bazaar Belt','Family Freight','Restore my save','Playtime log','The Forge · Start','The Forge · All machines','Belt · Forge + 2 drones'].forEach((l,i)=>button(l,27,158+i*55,306,51,()=>{
  if(i===7){checkpoint(4);return rich39()}
  if(i>=5){checkpoint(i===5?'start':'machines');return rich39()}
- if(i<3){checkpoint(i+1);return rich39()}
+ if(i<3){checkpoint(i+1);return rich39(false)}
  if(i===4){dev='log';logOffset=0;return}
- try{let d=migration(JSON.parse(localStorage.getItem(backupKey())));dev='';applyImport(d);if(g===d)localStorage.removeItem(backupKey())}catch{notice='No backup yet'}
+ try{
+  const original=JSON.parse(localStorage.getItem(backupKey()))
+  const validated=migration(clone(original))
+  // Current snapshots are already in memory format. Migration can normalize optional fields.
+  const d=original.version===39&&(original.sector!==2||original.belt?.chat45)?original:validated
+  dev='';d.now=Date.now();applyImport(d,true)
+  if(g===d)localStorage.removeItem(backupKey())
+ }catch{notice='No backup yet'}
  },i===3?warm:panel))
  mid(notice,604,14)
  }
  button('‹',10,36,43,42,()=>{dev=dev==='log'?'menu':'';notice='';digits=''},panel,'back')
+}
+
+// Seed read-only history directly. Replaying choices would pay rewards and change bond.
+function history45(stage){
+ let family=stage===3,at=Date.now()-7200000
+ const log=(p,row)=>member(p).log.push({...row,opened:true,at:at+=20000})
+ function answered(p,id){
+  let [lines,options]=messages[id],index=+warmReplies.includes(id)
+  const [reply,text,e]=options[index]
+  log(p,{id,lines,reply,response:e==='ask'?questions[1][3][2]:text,answered:at+21000})
+  member(p).sent.push(id)
+  if(id.startsWith('troy')){
+   g.troy[id.slice(4)]={answer:index,at:0}
+   if(e&&id!=='troy5')log(p,{lines:[e]})
+   if(id==='troy5'&&e)g.troy[5].callback=e
+  }
+ }
+ Object.assign(g,{seen:albumIds.slice(),answers:{},newCards:[],cardCount:albumIds.length,
+  troy:{},group:[],groupTime36:{},gcReply:{},gcOpened36:{},groupNew:false,
+  tutorial37:12,tipped:Array.from({length:122},(_,i)=>i),tips34:[],hints41:{ship:3,route:3,store:3},
+  lantern:true,moon:true,ghost:true,sold:true,banked:true,oldClient:true,foreign:true,jumpNotified:true,paid:true,core:true,beams:3})
+ for(let id of albumIds)g.answers[id]=id===16?1:0
+ for(let p=1;p<=g.crew;p++){
+  let m=member(p)
+  Object.assign(m,{unread:false,knows:true,spoken:true,pending:[],lastActive:0,joinedAt:0,read:0})
+  if(p<3)m.points=Math.max(15,m.points)
+  questions[p].forEach(([level,q,a],i)=>{
+   if(level<=bond(p)){m.asked.push(i);log(p,{ask:i,lines:[q,a]})}
+  })
+ }
+ for(let i=1;i<=22;i++){answered(1,'O'+i);answered(2,'V'+i)}
+ for(let i=1;i<=4;i++)answered(i<=2?1:2,'troy'+i)
+ for(let n=1;n<=(family?11:6);n++){
+  g.group.push(n);g.groupTime36[n]=at+=20000;g.gcReply[n]=1;g.gcOpened36[n]=true
+ }
+ if(family){
+  let z=Z()
+  Object.assign(z,{ore:true,tuck:true,glasses:true,veck:true,package:true,hired:true,secret:true,seen:[],unread44:[],answers:{}})
+  g.grandpaPhoto=true
+  for(let n=1;n<=25;n++)if(n!==16){
+   let side=+(n===9),[label,line]=beltCards[n][2+side]
+   z.seen.push(n);z.answers[n]={label,line,side,ok:true,gain:[]}
+  }
+  log(1,{lines:beltCrew.ozzi})
+  for(let id of Object.keys(chats45))if(!id.startsWith('GC')&&!['O29','V33'].includes(id))answered(id[0]==='O'?1:2,id)
+  for(let i=1;i<=9;i++)answered(3,'B'+i)
+  answered(3,'troy5');g.troy.next=g.active+60
+  delete z.chat45;initChat45(g)
+  z.chat45.last=-60
+  delete z.chat45.done.O29;delete z.chat45.done.V33
+ }
+ g.quiet45=true
 }
 
 let started31=false,song31='',player31,fade31,oddAt31=0
@@ -9528,6 +9607,635 @@ const replies36=[
  ]
 ]
 
+// Exact dialogue from konten-4-5.md. Regenerate with import45.py.
+const chats45={
+ "O23": [
+  [
+   "Captain. I counted the ships outside. I stopped at four hundred.",
+   "I would like to go back to counting socks."
+  ],
+  [
+   [
+    "One ship at a time.",
+    "Okay. One. ...One. I feel better."
+   ],
+   [
+    "Count the exits instead.",
+    "There is one exit. This is worse."
+   ]
+  ]
+ ],
+ "O24": [
+  [
+   "We have a room for weapons now. I made a sign. \"Please Do Not Touch.\"",
+   "Then I touched it."
+  ],
+  [
+   [
+    "Are you okay?",
+    "All eight arms are here. I counted twice."
+   ],
+   [
+    "What did you touch?",
+    "The loud one."
+   ]
+  ]
+ ],
+ "O25": [
+  [
+   "The new one is small. He is very quiet.",
+   "I gave him my good blanket."
+  ],
+  [
+   [
+    "Proud of you, Ozzi.",
+    "He ate the buttons. I think that means yes."
+   ],
+   [
+    "Did he say thanks?",
+    "He said \"okay.\" That is a lot for him."
+   ]
+  ]
+ ],
+ "O26": [
+  [
+   "The Mule is so big. I can stand inside her with all my arms out.",
+   "I did it for one hour."
+  ],
+  [
+   [
+    "Did you fix anything?",
+    "No. I was just happy."
+   ],
+   [
+    "Please get back to work.",
+    "This IS work. I am measuring."
+   ]
+  ]
+ ],
+ "O27": [
+  [
+   "Can I look at the photo again? He is laughing.",
+   "I forgot how loud that laugh was. Now I can hear it."
+  ],
+  [
+   [
+    "Come look anytime.",
+    "Okay. I am outside your door. I was already there."
+   ],
+   [
+    "Who's the crystal kid?",
+    "He never told me. He told me about soup. He told me everything about soup."
+   ]
+  ]
+ ],
+ "O28": [
+  [
+   "The Hornet has a very angry face. I checked her engine. She growled.",
+   "I said sorry."
+  ],
+  [
+   [
+    "Give her a nickname.",
+    "I call her Daisy. She is less angry now."
+   ],
+   [
+    "She's supposed to look angry.",
+    "Good. Then she is doing great."
+   ]
+  ]
+ ],
+ "O29": [
+  [
+   "Brix is on the cargo deck again. He has a small photo.",
+   "I sat next to him. We did not talk. It was a good talk."
+  ],
+  [
+   [
+    "Thank you for that.",
+    "I brought soup. He put a rock in it. He said it was better."
+   ],
+   [
+    "Is he okay?",
+    "Not yet. But he is not alone."
+   ]
+  ]
+ ],
+ "O30": [
+  [
+   "Brix snores. I also snore.",
+   "Vela says it sounds like two engines fighting."
+  ],
+  [
+   [
+    "Who's winning?",
+    "Mabel."
+   ],
+   [
+    "Want ear plugs?",
+    "I do not have ears. It is a problem for other people."
+   ]
+  ]
+ ],
+ "O31": [
+  [
+   "The ship came home from Fizzle. Covered in soda.",
+   "I cleaned her. With my mouth. A little."
+  ],
+  [
+   [
+    "How was it?",
+    "Grape. One wing was lemon."
+   ],
+   [
+    "Ozzi, no.",
+    "Ozzi, yes."
+   ]
+  ]
+ ],
+ "O32": [
+  [
+   "Captain. That ship has more holes than ship.",
+   "I am not crying. I am leaking."
+  ],
+  [
+   [
+    "Sorry. I'll fix her up.",
+    "Thank you. I already gave her a hug. Eight-way."
+   ],
+   [
+    "It still flies.",
+    "That is what worries me."
+   ]
+  ]
+ ],
+ "V23": [
+  [
+   "I walked through the Knot for ten minutes.",
+   "I already have three new customers and one enemy."
+  ],
+  [
+   [
+    "Only one enemy?",
+    "It's early."
+   ],
+   [
+    "Did you sell something of mine?",
+    "Define \"yours.\""
+   ]
+  ]
+ ],
+ "V24": [
+  [
+   "One box. That much money.",
+   "Troy. Why did we ever sell critters?"
+  ],
+  [
+   [
+    "The critters were cute.",
+    "They were. ...I kept a photo. ONE photo."
+   ],
+   [
+    "Don't tell the critters.",
+    "They can't read. I checked."
+   ]
+  ]
+ ],
+ "V25": [
+  [
+   "Brix carried my bags to my room. All of them. One hand.",
+   "He didn't ask for money. I don't trust it."
+  ],
+  [
+   [
+    "Maybe he's just nice.",
+    "Nobody is \"just nice.\" ...I gave him a good rock. We're even."
+   ],
+   [
+    "Should I pay him?",
+    "In rocks. Cheapest crew ever."
+   ]
+  ]
+ ],
+ "V26": [
+  [
+   "You didn't have to come with me. To Veck.",
+   "People usually leave when he starts talking."
+  ],
+  [
+   [
+    "I'm not people.",
+    "No. You're worse. You stayed."
+   ],
+   [
+    "That's what crew does.",
+    "...Crew. Right. Yes. Crew."
+   ]
+  ]
+ ],
+ "V27": [
+  [
+   "Loan: zero. I looked at it for a long time.",
+   "I've never owned a zero before. It's beautiful."
+  ],
+  [
+   [
+    "Frame it.",
+    "Already did. It's above my bed."
+   ],
+   [
+    "Is it really over?",
+    "For this sector. Let me have this."
+   ]
+  ]
+ ],
+ "V28": [
+  [
+   "That kid in the photo. The crown is real gold.",
+   "I know gold. I sold fake gold for years."
+  ],
+  [
+   [
+    "So he's really royal?",
+    "Or he robbed someone royal. I like him either way."
+   ],
+   [
+    "Don't sell the photo.",
+    "I would never. I only asked how much."
+   ]
+  ]
+ ],
+ "V29": [
+  [
+   "People at the Knot are saying your name.",
+   "I may have paid them to."
+  ],
+  [
+   [
+    "Thanks for the ad.",
+    "First one is free. Next one, ten percent."
+   ],
+   [
+    "Saying it how?",
+    "Mostly wrong. \"Tony Whale.\" We'll work on it."
+   ]
+  ]
+ ],
+ "V30": [
+  [
+   "My sister called. Nia got an A in space math.",
+   "I screamed. The whole Knot heard it."
+  ],
+  [
+   [
+    "Tell her congrats.",
+    "She said, \"Thanks, Captain Troy.\" I never told her your name. Weird. Bye."
+   ],
+   [
+    "Where does she get it from?",
+    "Me. Obviously. Don't check my math."
+   ]
+  ]
+ ],
+ "V31": [
+  [
+   "The Knot never turns its lights off.",
+   "I can't sleep, so I'm counting signs. Forty say SALE."
+  ],
+  [
+   [
+    "Want company?",
+    "Bring snacks. And don't be weird about it."
+   ],
+   [
+    "Go to bed, Vela.",
+    "You go to bed. ...Goodnight."
+   ]
+  ]
+ ],
+ "V32": [
+  [
+   "Brix called me \"mean girl\" today.",
+   "I think it was a compliment."
+  ],
+  [
+   [
+    "It was.",
+    "I know. I put it on my door."
+   ],
+   [
+    "You are a little mean.",
+    "A LITTLE? I work hard on this."
+   ]
+  ]
+ ],
+ "V33": [
+  [
+   "I read the contract for Brix's family. Every page.",
+   "That's not a contract. That's a cage with page numbers."
+  ],
+  [
+   [
+    "Can we beat it?",
+    "We pay it. Once. All of it. Then they're free."
+   ],
+   [
+    "Is the price fair?",
+    "No. Pay it anyway."
+   ]
+  ]
+ ],
+ "GC7": [
+  [
+   "Ozzi New sector. New rules for the group?",
+   "Vela Rule one. No photos of me before coffee.",
+   "Ozzi I have eleven."
+  ],
+  [
+   [
+    "Send one.",
+    [
+     "Vela Captain. No.",
+     "Ozzi Sending."
+    ]
+   ],
+   [
+    "Delete them, Ozzi.",
+    [
+     "Ozzi Okay. Ten left.",
+     "Vela OZZI."
+    ]
+   ]
+  ]
+ ],
+ "GC8": [
+  [
+   "Ozzi I added Brix to the group. Welcome, Brix!",
+   "Brix .",
+   "Vela Did he just send a dot?",
+   "Brix Yes."
+  ],
+  [
+   [
+    "Welcome, Brix.",
+    [
+     "Brix .",
+     "Ozzi He likes you!"
+    ]
+   ],
+   [
+    "That's a long text for him.",
+    [
+     "Vela I'm framing it.",
+     "Brix ."
+    ]
+   ]
+  ]
+ ],
+ "GC9": [
+  [
+   "Vela Who parked the Mule on my plant?",
+   "Brix Me.",
+   "Vela It was a RARE plant.",
+   "Brix Flat plant now."
+  ],
+  [
+   [
+    "We'll buy a new one.",
+    [
+     "Vela Two. For emotional damage.",
+     "Brix Okay. Two."
+    ]
+   ],
+   [
+    "Did you eat it?",
+    [
+     "Brix Little bit.",
+     "Vela BRIX."
+    ]
+   ]
+  ]
+ ],
+ "GC10": [
+  [
+   "Ozzi Grandpa knew somebody with a crown.",
+   "Vela Grandpa owed a dock fee.",
+   "Ozzi Both can be true."
+  ],
+  [
+   [
+    "That's Grandpa.",
+    [
+     "Ozzi That is Grandpa.",
+     "Vela I would've liked him."
+    ]
+   ],
+   [
+    "Maybe the kid can pay it.",
+    [
+     "Vela Adding the crown to our client list.",
+     "Ozzi He is a child.",
+     "Vela He WAS a child."
+    ]
+   ]
+  ]
+ ],
+ "GC11": [
+  [
+   "Vela Gnash painted his face on a rock. A very big rock.",
+   "Ozzi Did somebody shoot it?",
+   "Brix Ate it."
+  ],
+  [
+   [
+    "All of it?",
+    [
+     "Brix Left the teeth.",
+     "Ozzi That is worse."
+    ]
+   ],
+   [
+    "Good job, Brix.",
+    [
+     "Brix Salty.",
+     "Vela I'm telling Gnash."
+    ]
+   ]
+  ]
+ ],
+ "GC12": [
+  [
+   "Vela Big day tomorrow. Everybody sleep.",
+   "Ozzi I can't.",
+   "Brix Can't.",
+   "Vela ...Me neither. Kitchen. Five minutes."
+  ],
+  [
+   [
+    "I'll bring noodles.",
+    [
+     "Vela Good.",
+     "Ozzi Bring algae.",
+     "Brix Bring rock."
+    ]
+   ],
+   [
+    "On my way.",
+    [
+     "Brix Already here.",
+     "Ozzi He was here the whole time."
+    ]
+   ]
+  ]
+ ]
+}
+for(const [id,[lines,answers]] of Object.entries(chats45)){
+ if(id.startsWith('GC')){
+  groups31[id]=[lines,answers]
+  replies36[Number(id.slice(2))-1]=answers
+ }else messages[id]=[lines,answers]
+}
+
+// All deadlines use active game time. Queued and completed IDs travel with the save.
+function initChat45(d,arrival=false){
+ const z=d.belt
+ for(let p of [1,2]){
+  const m=d.members[p]
+  m.pending=[];delete m.due34
+ }
+ delete d.gcDue34
+ if(z.chat45)return z.chat45
+ const c=z.chat45={queue:{},done:{},start:d.active,last:d.active-60}
+ const skip=(...ids)=>ids.forEach(id=>c.done[id]='skipped')
+ if(arrival){
+  // Last Rim delivery also counts towards the shared minute.
+  c.last=Math.max(c.last,d.lastChat45??-60,d.groupAt??-60,(d.troy?.next??0)-60,...[1,2].map(p=>d.members[p].lastActive??-60))
+  for(let [id,delay] of [['O23',120],['V23',240],['GC7',360]])planChat45(d,id,delay)
+ }else{
+  // 4.4 stored neither event dates nor the origin of a stale pending DM.
+  // Never reconstruct a reaction from a completed milestone.
+  c.last=d.active
+  skip('O23','V23','GC7')
+  if(d.lv[6])skip('O24')
+  if(d.goal>3)skip('V24')
+  if(d.crew===3){
+   skip('GC8','O25','V25')
+   for(let id of d.members[3].pending||[])skip(id)
+   d.members[3].pending=[]
+  }
+  if(d.ships.some(s=>s.name==='Mule'))skip('O26','GC9')
+  if(d.ships.some(s=>s.name==='Hornet'))skip('O28')
+  if(d.grandpaPhoto)skip('O27','V28','GC10')
+  if(z.veck)skip('V26','V30')
+  if(!z.credit)skip('V27')
+  if(d.goal>=8)skip('V29')
+  if(d.goal>=9)skip('GC11')
+  if(z.family)skip('O29','V33')
+ }
+ for(let p=1;p<=d.crew;p++){
+  const m=d.members[p]
+  for(let id of m.sent||[])c.done[id]='sent'
+  for(let row of m.log)if(row.id)c.done[row.id]='sent'
+ }
+ for(let n of d.group||[])c.done['GC'+n]='sent'
+ return c
+}
+function planChat45(d,id,delay=30,ttl=240,after='',extra={}){
+ const c=d.belt.chat45
+ if(c.done[id]||c.queue[id])return
+ const due=d.active+delay
+ c.queue[id]={due,expires:due+ttl,after,...extra}
+}
+function schedule45(...args){planChat45(g,...args)}
+function finishChat45(id,sent=false){
+ const c=Z().chat45
+ delete c.queue[id];c.done[id]=sent?'sent':'skipped'
+ if(!sent)return
+ c.last=g.active;g.ping=Date.now()
+ if(typeof sound==='function')sound('ping')
+}
+function familyStarted45(){
+ const z=Z()
+ return !!(z.paid||z.held||z.retry||z.rescued||z.end||fleet().some(s=>s.run?.job.kind==='family'||s.draft?.some(o=>o.jobs.some(j=>j.kind==='family'))))
+}
+function familyReady45(){
+ const mule=byName('Mule')
+ return g.goal===9&&Z().family&&mule&&!zBlock(mule,{kind:'family',tag:'Heavy',kg:4,n:3})
+}
+function observe45(){
+ const z=Z(),c=z.chat45
+ if(lv(6))schedule45('O24')
+ if(g.goal>3)schedule45('V24')
+ if(g.crew===3){
+  schedule45('GC8',60,150);schedule45('O25',180);schedule45('V25',360)
+  if(byName('Mule')){schedule45('O26');schedule45('GC9',30,360,'O26')}
+ }
+ if(g.grandpaPhoto){
+  schedule45('O27',30,150)
+  schedule45('V28',30,300,'O27')
+  schedule45('GC10',30,420,'V28')
+ }
+ if(byName('Hornet'))schedule45('O28')
+ if(z.veck){
+  schedule45('V26')
+  schedule45('V30',630,300,'V26')
+ }
+ if(!z.credit)schedule45('V27')
+ if(g.goal>=8)schedule45('V29')
+ if(g.goal>=9&&g.crew===3)schedule45('GC11')
+ if(z.family&&g.crew===3){
+  if(familyStarted45()){
+   for(let id of ['GC12','O29','V33'])if(!c.done[id])finishChat45(id)
+  }else{
+   schedule45('O29',120);schedule45('V33',300)
+   if(familyReady45())schedule45('GC12',30,Number.MAX_SAFE_INTEGER)
+  }
+ }
+}
+function sendChat45(id,p,lines){
+ const m=member(p)
+ if(m.sent.includes(id))return
+ m.sent.push(id);m.lastActive=g.active;m.last=g.elapsed
+ zMail(p,lines||messages[id][0],messages[id]?id:undefined)
+}
+function deliver45(){
+ const z=Z(),c=z.chat45,t=g.active
+ if(!c||z.q.length||z.end)return
+ observe45()
+ const hour=new Date().getHours(),night=hour>=21||hour<5
+ const waiting=[]
+ for(let [id,q] of Object.entries(c.queue)){
+  if(t>q.expires){finishChat45(id);continue}
+  if(q.due>t||q.after&&!c.done[q.after]||id==='GC12'&&!familyReady45())continue
+  if(q.p&&member(q.p).hurt||/^[OVB]/.test(id)&&member({O:1,V:2,B:3}[id[0]]).hurt)continue
+  if(q.idle&&!night&&id==='B5')continue
+  waiting.push(id)
+ }
+ if(t-c.last<60)return
+ waiting.sort((a,b)=>Number(b==='GC12')-Number(a==='GC12')||c.queue[a].expires-c.queue[b].expires||c.queue[a].due-c.queue[b].due)
+ let id=waiting.find(k=>!c.queue[k].idle)
+ // Do not let idle chatter take the slot of an imminent reaction.
+ if(!id&&Object.values(c.queue).some(q=>!q.idle&&q.due>t&&q.due<t+60))return
+ if(!id&&typeof troy45==='function'&&troy45())return
+ if(!id){
+  // Only casual messages wait for the sender's five-minute interval.
+  const idle=waiting.concat(g.crew===3?['O30','V32']:[],night?['V31']:[])
+  id=idle.find(k=>{
+   const m=member({O:1,V:2,B:3}[k[0]])
+   return !c.done[k]&&!m.hurt&&t-Math.max(m.lastActive??0,m.joinedAt??0,c.start??0)>=300
+  })
+ }
+ if(!id)return
+ const q=c.queue[id]
+ if(id.startsWith('GC')){
+  const n=Number(id.slice(2))
+  ;(g.group??=[]).push(n);g.groupAt=t;g.groupNew=true
+  ;(g.groupTime36??={})[n]=Date.now();g.messages=(g.messages||0)+1
+ }else sendChat45(id,q?.p||{O:1,V:2,B:3}[id[0]],q?.lines)
+ finishChat45(id,true)
+ if(id==='V26'&&c.queue.V30)Object.assign(c.queue.V30,{due:t+600,expires:t+900})
+}
+
 rooms[8]='The Forge'
 const sealed38=i=>i===9&&(g.sector===1||!!g.forge)&&!lv(8)&&dark34(i)
 function install38(d){
@@ -10248,6 +10956,7 @@ function dronePanel39(){
 }
 function ask39(){
  if(!g.crew||g.guide||head()||g.belt?.q.length||g.forge?.intro==='story'||g.forge?.intro==='card'||g.end)return
+ if(g.sector===2)return deliver45()
  let state=g.troy??={},t=g.active,dart=fleet().some(s=>s.name==='Dart')
  if(state.next>t)return
  for(let i of [1,2,3,4,5]){
@@ -10269,6 +10978,25 @@ messages.troy2=[["What did you want to be when you were small?"], [["A pilot.", 
 messages.troy3=[["So, Captain. What scares you?"], [["Being broke.", "Smart. Space is expensive. Fear is free.", "We have money this week. Breathe, Captain."], ["Losing people.", "...Yeah. Me too. Don't make it weird.", "Everyone's still here. I counted."], ["Nothing.", "Liar. I saw you run from a space moth.", "There's a moth on your shoulder. Kidding."]]]
 messages.troy4=[["What do you do when you can't sleep?"], [["Count stars.", "There are too many. You'll be up forever."], ["Check the ships.", "Me too. I thought I was the only one."], ["Talk to Ozzi.", "He talks for hours. That's not a cure. That's a podcast."]]]
 messages.troy5=[["Captain. Home. What is it?"], [["The Marigold.", "Brix nods. \"Good shell.\"", "Shell is warm today. Good."], ["Wherever the crew is.", "Brix is quiet for a while. \"Then I'm home.\"", "Still home."], ["Still looking.", "Me too. We look together.", "Found one more thing. You."]]]
+// In the Belt only existing answers may continue a Rim conversation.
+function troy45(){
+ const state=g.troy??={},t=g.active
+ if(state.next>t)return false
+ for(let i of [1,3,5]){
+  const p=i===1?1:i===3?2:3,a=state[i]
+  if(p>g.crew||member(p).hurt)continue
+  if(a?.callback){
+   if(i===1&&!byName('Dart')||i===3&&!byName('Dart')&&t-a.at<900||i===5&&!Z().family)continue
+   zMail(p,[a.callback]);delete a.callback
+   finishChat45('callback'+i,true)
+  }else if(i===5&&!a&&t-(member(3).joinedAt??0)>=600){
+   zMail(p,messages.troy5[0],'troy5');state[5]={pending:true}
+   finishChat45('troy5',true)
+  }else continue
+  state.next=t+60;member(p).lastActive=t;return true
+ }
+ return false
+}
 
 function ship39(s,x,y,w,h,status=false){
  let a=art[s.name],z=Math.min(w/a.width,h/a.height),busy=status&&(s.run||s.trip||s.guard||s.repair)
@@ -10815,10 +11543,10 @@ const pages={jobDetail:jobDetail41,hangar41,forgeCrew:forgeCrew38,forgeLevel:for
 let audio,gate='splash',born=Date.now(),report=null
 init43();g=restore()
 function chime(){sound('goal')}
-function begin(newGame){
+function begin(newGame,restoreDev=false){
  modal37=topic37=null;departing32=null;endAlbum=false;focusCard=0;bagOpen=false;detail26=-1;gate='';report=null;sel=0;home()
  if(newGame){light34=-1;speech=null;oddAt31=0;lastTipVisit=null;app='Chats';who=1;highlight=0;drag=null;offer=null;help=-1;fx=[];let {timer,muted,noMusic,noSound,music36,fx36,hideTips}=g;g={...fresh(),timer,muted,noMusic,noSound,music36,fx36,hideTips};home();syncAudio();exists=true;move=-1;walkers={};movedRoom=false;rebuild=null;deckX=deckY=0;deckZoom=1;sceneKey=''}
- else {if(g.sector===2)beltReset();unlock36(true);resume();if(g.sector!==2)restoreRoute()}
+ else {if(g.sector===2)beltReset();if(!restoreDev){unlock36(true);resume()}if(g.sector!==2)restoreRoute()}
  save()
 }
 function resume(){
@@ -10976,6 +11704,7 @@ cv.onwheel=e=>{
  e.preventDefault();magnify(camera(),x,y,x,y,Math.exp(-e.deltaY*.003))
 }
 cv.onpointerdown=e=>{
+ if(g?.quiet45)delete g.quiet45
  exit44=0
  if(question44&&Date.now()-opened44<400)return
  wake()
